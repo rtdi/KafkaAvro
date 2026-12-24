@@ -20,6 +20,7 @@ import io.rtdi.bigdata.kafka.avro.AvroUtils;
 import io.rtdi.bigdata.kafka.avro.datatypes.AvroArray;
 import io.rtdi.bigdata.kafka.avro.datatypes.AvroBoolean;
 import io.rtdi.bigdata.kafka.avro.datatypes.AvroInt;
+import io.rtdi.bigdata.kafka.avro.datatypes.AvroNVarchar;
 import io.rtdi.bigdata.kafka.avro.datatypes.AvroString;
 import io.rtdi.bigdata.kafka.avro.datatypes.RecordSchema;
 import io.rtdi.bigdata.kafka.avro.recordbuilders.ValueSchema;
@@ -29,6 +30,8 @@ import io.rtdi.bigdata.kafka.avro.recordbuilders.ValueSchema;
  */
 public class Trigger {
     private String functionName;
+    private String functionText;
+    private String functionDescription;
     private String endpoint;
     private List<EventSet> events = new ArrayList<>();
     /**
@@ -79,6 +82,8 @@ public class Trigger {
         trigger_schema.add("function_name", AvroString.create(), "an arbitrary name, often the function or container name", false);
         trigger_schema.add("endpoint", AvroString.create(), "the queue name of the function", false)
             .aliases("queuename");
+        trigger_schema.add("function_text", AvroNVarchar.create(100), "the non-technical name of the function", true);
+        trigger_schema.add("function_description", AvroString.create(), "a description of the function", true);
         trigger_schema.setPrimaryKeys("function_name");
         avro_schema = trigger_schema.createSchema();
         avro_schema_eventset = AvroUtils.getBaseSchema(avro_schema.getField("events").schema()).getElementType();
@@ -114,6 +119,8 @@ public class Trigger {
         r.put("events", EventSet.create(events));
         r.put("function_name", this.functionName);
         r.put("endpoint", this.endpoint);
+        r.put("function_text", this.functionText);
+        r.put("function_description", this.functionDescription);
         return r;
     }
 
@@ -128,6 +135,8 @@ public class Trigger {
         Trigger t = new Trigger();
         t.setFunctionName(AvroUtils.getAvroValue(data, "function_name", String.class));
         t.setEndpoint(AvroUtils.getAvroValue(data, "endpoint", String.class));
+        t.setFunctionText(AvroUtils.getAvroValue(data, "function_text", String.class));
+        t.setFunctionDescription(AvroUtils.getAvroValue(data, "function_description", String.class));
         t.setEvents(EventSet.from(AvroUtils.getAvroListOfRecords(data, "events")));
         return t;
     }
@@ -159,6 +168,34 @@ public class Trigger {
      * @param endpoint the queue name
      */
     public void setEndpoint(String endpoint) { this.endpoint = endpoint; }
+    
+    /**
+     * Gets the non-technical name of the function.
+     *
+     * @return the function text
+     */
+    public String getFunctionText() { return functionText; }
+
+    /**
+     * Sets the non-technical name of the function.
+     *
+     * @param functionText the function text
+     */
+    public void setFunctionText(String functionText) { this.functionText = functionText; }
+
+    /**
+     * Gets the description of the function.
+     *
+     * @return the function description
+     */
+    public String getFunctionDescription() { return functionDescription; }
+
+    /**
+     * Sets the description of the function.
+     *
+     * @param functionDescription the function description
+     */
+    public void setFunctionDescription(String functionDescription) { this.functionDescription = functionDescription; }
 
     /**
      * get all event sets
@@ -263,8 +300,10 @@ public class Trigger {
 	public static Trigger fromRecord(GenericData.Record data) {
         Trigger t = new Trigger();
         t.setFunctionName(AvroUtils.getAvroValue(data, "function_name", String.class));
-        t.setEndpoint(AvroUtils.getAvroValue(data, "queue_name", String.class));
-        t.setEvents(EventSet.from(AvroUtils.castListOfRecords(t)));
+        t.setEndpoint(AvroUtils.getAvroValue(data, "endpoint", String.class));
+        t.setFunctionText(AvroUtils.getAvroValue(data, "function_text", String.class));
+        t.setFunctionDescription(AvroUtils.getAvroValue(data, "function_description", String.class));
+        t.setEvents(EventSet.from(AvroUtils.castListOfRecords(data.get("events"))));
         return t;
 	}
 
