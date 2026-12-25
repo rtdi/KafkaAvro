@@ -120,6 +120,8 @@ class Triggers(BaseModel):
 
     function_name: str
     endpoint: str
+    function_text: Optional[str] = None
+    function_description: Optional[str] = None
     events: list[EventSet] = list()
 
     def add_eventset(self) -> EventSet:
@@ -220,6 +222,8 @@ class TriggerSchema(ValueSchema):
         self.add_field("endpoint", avro_datatypes.AvroString(),
                        doc="the queue name of the function", 
                        nullable=False, aliases=["queuename"])
+        self.add_field("function_text", avro_datatypes.AvroNVarchar(100), nullable=True, doc="the non-technical name of the function")
+        self.add_field("function_description", avro_datatypes.AvroString(), nullable=True, doc="a description of the function")
         self.set_pks({"function_name",})
 
 
