@@ -788,10 +788,14 @@ public class Trigger {
          * @return new CommitEvent instance
          */
         public static CommitEvent from(GenericData.Record data) {
-            CommitEvent c = new CommitEvent();
-            c.setSchemaNames(AvroUtils.castListType(data.get("schema_names"), String.class));
-            c.setTopicPartitions(AvroUtils.castListType(data.get("topic_partitions"), String.class));
-            return c;
+            if (data == null) {
+                return null;
+            } else {
+                CommitEvent c = new CommitEvent();
+                c.setSchemaNames(AvroUtils.castListType(data.get("schema_names"), String.class));
+                c.setTopicPartitions(AvroUtils.castListType(data.get("topic_partitions"), String.class));
+                return c;
+            }
         }
 
         private static GenericData.Record create(CommitEvent onCommit) {
