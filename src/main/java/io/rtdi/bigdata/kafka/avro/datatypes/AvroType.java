@@ -664,6 +664,8 @@ public enum AvroType {
 			return null;
 		} else if (clazz.isInstance(value)) {
 			return (T) value;
+		} else if (clazz == String.class && value instanceof CharSequence) {
+			return (T) value.toString();
 		} else if (value instanceof HashMap h) {
 			/*
 			 * If the object has {value: null}, this is converted to a JacksonProperties.NULL_VALUE and the convertValue cannot handle these.
