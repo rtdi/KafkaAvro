@@ -1,5 +1,6 @@
 package io.rtdi.bigdata.kafka.avro;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -142,9 +143,14 @@ public class AvroUtils {
 		if (o == null) {
 			return null;
 		} else if (o instanceof List<?> l) {
-			for (Object obj : l) {
-				if (!obj.getClass().isAssignableFrom(clazz)) {
-					throw new AvroTypeException("The provided data does not match the expected list type");
+			for (int i = 0; i < l.size(); i++) {
+				Object obj = l.get(i);
+				if (!clazz.isAssignableFrom(obj.getClass())) {
+					if (clazz == String.class && obj instanceof CharSequence) {
+						((List<String>) l).set(i, obj.toString());
+					} else {
+						throw new AvroTypeException("The provided data does not match the expected list type");
+					}
 				}
 			}
 			return (List<E>) o;
@@ -209,12 +215,25 @@ public class AvroUtils {
 		if (o == null) {
 			return null;
 		} else if (o instanceof Map<?, ?> l) {
+			Map<String, String> string_map = null;
 			for (Entry<?, ?> obj : l.entrySet()) {
-				if (!(!o.getClass().isAssignableFrom(clazz))) {
-					throw new AvroTypeException("The provided map value contains elements other than an the request type");
+				if (obj.getValue() == null) {
+					continue;
+				} else if (!clazz.isAssignableFrom(obj.getValue().getClass())) {
+					if (clazz == String.class && obj.getValue() instanceof CharSequence) {
+						if (string_map == null) {
+							string_map = new HashMap<>();
+						}
+						string_map.put((String) obj.getKey(), obj.getValue().toString());
+					} else {
+						throw new AvroTypeException("The provided map value contains elements other than an the request type");
+					}
 				} else if (!(obj.getKey() instanceof String)) {
 					throw new AvroTypeException("The provided map key contains elements other than a String");
 				}
+			}
+			if (string_map != null) {
+				((Map<String, T>) l).putAll((Map<String, T>) string_map);
 			}
 			return (Map<String, T>) o;
 		} else {
@@ -233,8 +252,12 @@ public class AvroUtils {
 	public static <T> T castType(Object o, Class<T> clazz) throws AvroTypeException {
 		if (o == null) {
 			return null;
-		} else if (!o.getClass().isAssignableFrom(clazz)) {
-			throw new AvroTypeException("The provided object does not match the expected data type");
+		} else if (!clazz.isAssignableFrom(o.getClass())) {
+			if (clazz == String.class && o instanceof CharSequence) {
+				return (T) o.toString();
+			} else {
+				throw new AvroTypeException("The provided object does not match the expected data type");
+			}
 		} else {
 			return (T) o;
 		}
