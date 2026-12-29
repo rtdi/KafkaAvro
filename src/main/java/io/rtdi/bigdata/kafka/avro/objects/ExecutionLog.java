@@ -5,6 +5,8 @@ import io.rtdi.bigdata.kafka.avro.datatypes.AvroMap;
 import io.rtdi.bigdata.kafka.avro.datatypes.AvroString;
 import io.rtdi.bigdata.kafka.avro.datatypes.AvroTimestampMicros;
 import io.rtdi.bigdata.kafka.avro.recordbuilders.ValueSchema;
+
+import java.time.Instant;
 import java.util.Map;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -19,16 +21,37 @@ public class ExecutionLog {
     private String id;
     private String calledBy;
     private String calledReason;
-    private Long startTs;
-    private Long completedTs;
+    private Instant startTs;
+    private Instant completedTs;
     private String queueMsgId;
     private Integer rowCount;
     private Map<String, Integer> tableRowCounts;
 
-    public ExecutionLog(String functionName, String dataflowName, Integer partition) {
+    public static final ValueSchema SCHEMA = new ValueSchema("execution_log", null);
+
+    static {
+        SCHEMA.add("function_name", AvroString.create(), "Function name executed", false);
+        SCHEMA.add("dataflow_name", AvroString.create(), "Dataflow name executed", false);
+        SCHEMA.add("partition", AvroInt.create(), "Partition", true);
+        SCHEMA.add("source_pointer", AvroString.create(), "Source delta pointer", true);
+        SCHEMA.add("commit_id", AvroString.create(), "Transaction id of the last commit", true);
+        SCHEMA.add("load_type", AvroString.create(), "Load type", true);
+        SCHEMA.add("id", AvroString.create(), "Execution id", false);
+        SCHEMA.add("called_by", AvroString.create(), "Called by", true);
+        SCHEMA.add("called_reason", AvroString.create(), "Called reason", true);
+        SCHEMA.add("start_ts", AvroTimestampMicros.create(), "Start timestamp", false, 0);
+        SCHEMA.add("completed_ts", AvroTimestampMicros.create(), "Completed timestamp", true);
+        SCHEMA.add("queue_msg_id", AvroString.create(), "Queue message id", true);
+        SCHEMA.add("row_count", AvroInt.create(), "Row count", true);
+        SCHEMA.add("table_row_counts", AvroMap.create(AvroInt.create()), "The row counts per table/schema_name", true);
+        SCHEMA.setPrimaryKeys("id");
+    }
+
+    public ExecutionLog(String functionName, String dataflowName, Integer partition, String id) {
         this.functionName = functionName;
         this.dataflowName = dataflowName;
         this.partition = partition;
+        this.id = id;
     }
 
     public ExecutionLog() {
@@ -116,20 +139,20 @@ public class ExecutionLog {
     }
 
     @Schema(description = "Execution start time as a Unix timestamp in microseconds.")
-    public Long getStartTs() {
+    public Instant getStartTs() {
         return startTs;
     }
 
-    public void setStartTs(Long startTs) {
+    public void setStartTs(Instant startTs) {
         this.startTs = startTs;
     }
 
     @Schema(description = "Execution completion time as a Unix timestamp in microseconds.")
-    public Long getCompletedTs() {
+    public Instant getCompletedTs() {
         return completedTs;
     }
 
-    public void setCompletedTs(Long completedTs) {
+    public void setCompletedTs(Instant completedTs) {
         this.completedTs = completedTs;
     }
 
@@ -162,26 +185,6 @@ public class ExecutionLog {
 
     public static ValueSchema getSchema() {
         return SCHEMA;
-    }
-
-    public static final ValueSchema SCHEMA = new ValueSchema("execution_log", null);
-
-    static {
-        SCHEMA.add("function_name", AvroString.create(), "Function name executed", false);
-        SCHEMA.add("dataflow_name", AvroString.create(), "Dataflow name executed", false);
-        SCHEMA.add("partition", AvroInt.create(), "Partition", true);
-        SCHEMA.add("source_pointer", AvroString.create(), "Source delta pointer", true);
-        SCHEMA.add("commit_id", AvroString.create(), "Transaction id of the last commit", true);
-        SCHEMA.add("load_type", AvroString.create(), "Load type", true);
-        SCHEMA.add("id", AvroString.create(), "Execution id", false);
-        SCHEMA.add("called_by", AvroString.create(), "Called by", true);
-        SCHEMA.add("called_reason", AvroString.create(), "Called reason", true);
-        SCHEMA.add("start_ts", AvroTimestampMicros.create(), "Start timestamp", false, 0);
-        SCHEMA.add("completed_ts", AvroTimestampMicros.create(), "Completed timestamp", true);
-        SCHEMA.add("queue_msg_id", AvroString.create(), "Queue message id", true);
-        SCHEMA.add("row_count", AvroInt.create(), "Row count", true);
-        SCHEMA.add("table_row_counts", AvroMap.create(AvroInt.create()), "The row counts per table/schema_name", true);
-        SCHEMA.setPrimaryKeys("id");
     }
 
 }

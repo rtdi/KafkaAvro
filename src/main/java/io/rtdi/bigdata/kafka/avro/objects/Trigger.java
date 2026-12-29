@@ -38,7 +38,7 @@ public class Trigger {
     /**
      * The value schema for the trigger definition.
      */
-    public static final ValueSchema trigger_schema = new ValueSchema("trigger", "Trigger for a function to be called when certain events occur");
+    public static final ValueSchema SCHEMA = new ValueSchema("trigger", "Trigger for a function to be called when certain events occur");
     /**
      * The Avro schema for the trigger definition.
      */
@@ -79,14 +79,14 @@ public class Trigger {
         events.add("idle_seconds", AvroInt.create(), "wait until no trigger event occured for this many seconds and only then start, to avoid frequent triggers", true);
         events.add("on_schema", new AvroArray(AvroString.create()), "Trigger if that schema changed", true);
 
-        trigger_schema.add("events", new AvroArray(events), "all combinations of dataflow and trigger events", true);
-        trigger_schema.add("function_name", AvroString.create(), "an arbitrary name, often the function or container name", false);
-        trigger_schema.add("endpoint", AvroString.create(), "the queue name of the function", false)
+        SCHEMA.add("events", new AvroArray(events), "all combinations of dataflow and trigger events", true);
+        SCHEMA.add("function_name", AvroString.create(), "an arbitrary name, often the function or container name", false);
+        SCHEMA.add("endpoint", AvroString.create(), "the queue name of the function", false)
             .aliases("queuename");
-        trigger_schema.add("function_text", AvroNVarchar.create(100), "the non-technical name of the function", true);
-        trigger_schema.add("function_description", AvroString.create(), "a description of the function", true);
-        trigger_schema.setPrimaryKeys("function_name");
-        avro_schema = trigger_schema.createSchema();
+        SCHEMA.add("function_text", AvroNVarchar.create(100), "the non-technical name of the function", true);
+        SCHEMA.add("function_description", AvroString.create(), "a description of the function", true);
+        SCHEMA.setPrimaryKeys("function_name");
+        avro_schema = SCHEMA.createSchema();
         avro_schema_eventset = AvroUtils.getBaseSchema(avro_schema.getField("events").schema()).getElementType();
         avro_schema_commit_event = AvroUtils.getBaseSchema(avro_schema_eventset.getField("on_commit").schema());
         avro_schema_schedule = AvroUtils.getBaseSchema(avro_schema_eventset.getField("on_schedule").schema()).getElementType();
@@ -263,7 +263,7 @@ public class Trigger {
 	 * @return the schema formatted as Avro JSON
 	 */
 	public String toAvroJson() {
-		return Trigger.trigger_schema.toAvroJson();
+		return Trigger.SCHEMA.toAvroJson();
 	}
 
     /**
@@ -272,7 +272,7 @@ public class Trigger {
      */
     @JsonIgnore
     public ValueSchema getValueSchema() {
-        return Trigger.trigger_schema;
+        return Trigger.SCHEMA;
     }
 
     /**
