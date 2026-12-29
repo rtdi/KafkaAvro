@@ -28,6 +28,7 @@ import io.rtdi.bigdata.kafka.avro.recordbuilders.ValueSchema;
 /**
  * Stores the information when to call a function.
  */
+@io.swagger.v3.oas.annotations.media.Schema(description = "Defines when and how a function is called.")
 public class Trigger {
     private String functionName;
     private String functionText;
@@ -146,6 +147,7 @@ public class Trigger {
      *
      * @return the function name
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Name identifying the function to call.")
     public String getFunctionName() { return functionName; }
 
     /**
@@ -160,6 +162,7 @@ public class Trigger {
      *
      * @return the queue name
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Queue name or endpoint used to invoke the function.")
     public String getEndpoint() { return endpoint; }
 
     /**
@@ -174,6 +177,7 @@ public class Trigger {
      *
      * @return the function text
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Non-technical name of the function.")
     public String getFunctionText() { return functionText; }
 
     /**
@@ -188,6 +192,7 @@ public class Trigger {
      *
      * @return the function description
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Description of the function.")
     public String getFunctionDescription() { return functionDescription; }
 
     /**
@@ -201,6 +206,7 @@ public class Trigger {
      * get all event sets
      * @return all event sets
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Alternative event configurations that can trigger the function.")
     public List<EventSet> getEvents() { return events; }
 
     /**
@@ -321,6 +327,7 @@ public class Trigger {
     /**
      * A trigger consists of 0..n event sets, which are different reasons to call the function.
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "A set of alternative conditions that can call the function.")
     public static class EventSet {
         private List<Schedule> onSchedule;
         private CommitEvent onCommit;
@@ -334,6 +341,7 @@ public class Trigger {
          * Get the list of schema names that should trigger the function.
          * @return the list of schema names, or {@code null} if none are set
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Schema names whose changes trigger the function.")
         public List<String> getOnSchema() {
             return onSchema;
         }
@@ -404,6 +412,7 @@ public class Trigger {
          * @return the list of schedules, or {@code null} if none are set
          */
         @JsonProperty("on_schedule")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Schedules that trigger the function; all specified schedule fields are combined with AND.")
         public List<Schedule> getOnSchedule() { return onSchedule; }
 
         /**
@@ -411,6 +420,7 @@ public class Trigger {
          * @return the commit event configuration, or {@code null} if none is set
          */
         @JsonProperty("on_commit")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Commit conditions that trigger the function.")
         public CommitEvent getOnCommit() { return onCommit; }
 
         /**
@@ -418,12 +428,14 @@ public class Trigger {
          * @return the list of dataflow names, or {@code null} if none are set
          */
         @JsonProperty("on_dataflows")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Dataflow completions that trigger the function.")
         public List<FunctionDataflow> getOnDataflows() { return onDataflows; }
 
         /**
          * Gets the list of dataflow trigger configurations.
          * @return the list of dataflow configurations, or {@code null} if none are set
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Dataflow configurations for which to invoke the function.")
         public List<Dataflow> getDataflows() { return dataflows; }
         
         /**
@@ -464,6 +476,7 @@ public class Trigger {
          * @return the delay in seconds
          */
         @JsonProperty("delay_seconds")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Seconds to collect additional trigger events after the first event.")
         public Integer getDelaySeconds() { return delaySeconds; }
         
         /**
@@ -472,6 +485,7 @@ public class Trigger {
          * @return the idle time in seconds
          */
         @JsonProperty("idle_seconds")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Seconds without a trigger event to wait before starting.")
         public Integer getIdleSeconds() { return idleSeconds; }
 
         /**
@@ -594,6 +608,7 @@ public class Trigger {
     /**
      * Schedule based triggers
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "UTC schedule conditions for triggering a function.")
     public static class Schedule {
         private List<String> weekdays;
         private List<Integer> hours;
@@ -665,6 +680,7 @@ public class Trigger {
          * get all weeksdays for triger
          * @return list of weekdays
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Weekday names on which the function may run, for example MONDAY.")
         public List<String> getWeekdays() { return weekdays; }
 
         /**
@@ -678,6 +694,7 @@ public class Trigger {
          * get all hours of the schedule
          * @return list of hours
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Hours of the day in which the function may run.")
         public List<Integer> getHours() { return hours; }
 
         /**
@@ -691,6 +708,7 @@ public class Trigger {
          * get minutes of the schedule
          * @return list of minutes
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Minutes of each selected hour in which the function may run.")
         public List<Integer> getMinutes() { return minutes; }
 
         /**
@@ -704,6 +722,7 @@ public class Trigger {
          * get lsit of days of the schedule
          * @return list of calender days
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Days of the month in which the function may run.")
         public List<Integer> getDays() { return days; }
 
         /**
@@ -718,6 +737,7 @@ public class Trigger {
          * @return the last-day-of-month flag
          */
         @JsonProperty("last_day_of_month")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Whether to include the last day of each month.")
         public Boolean getLastDayOfMonth() { return lastDayOfMonth; }
 
         /**
@@ -731,6 +751,7 @@ public class Trigger {
          * get the list of months of the schedule
          * @return list of months
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Months in which the function may run.")
         public List<Integer> getMonths() { return months; }
 
         /**
@@ -772,6 +793,7 @@ public class Trigger {
     /**
      * Commit event
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Filters for commit events that trigger a function.")
     public static class CommitEvent {
         private List<String> schemaNames;
         private List<String> topicPartitions;
@@ -838,6 +860,7 @@ public class Trigger {
          * @return list of schemas
          */
         @JsonProperty("schema_names")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Schema names whose commits trigger the function.")
         public List<String> getSchemaNames() { return schemaNames; }
 
         /**
@@ -845,6 +868,7 @@ public class Trigger {
          * @return list of topics
          */
         @JsonProperty("topic_partitions")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Topic partitions whose commits trigger the function.")
         public List<String> getTopicPartitions() { return topicPartitions; }
 
         /**
@@ -890,6 +914,7 @@ public class Trigger {
     /**
      * FunctionDataflow tuple
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Function and dataflow names used for a dataflow-completion trigger.")
     public static class FunctionDataflow {
         private String functionName;
         private String dataflowName;
@@ -911,6 +936,7 @@ public class Trigger {
          * Gets the function name associated with this FunctionDataflow.
          * @return the function name
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Name of the function to call when the dataflow completes.")
         public String getFunctionName() { return functionName; }
 
         /**
@@ -923,6 +949,7 @@ public class Trigger {
          * Gets the dataflow name associated with this FunctionDataflow.
          * @return the dataflow name
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Name of the completed dataflow that triggers the function.")
         public String getDataflowName() { return dataflowName; }
         /**
          * Sets the dataflow name associated with this FunctionDataflow.
@@ -993,6 +1020,7 @@ public class Trigger {
     /**
      * Dataflow event
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Dataflow and partition parameters for invoking a function.")
     public static class Dataflow {
         private String dataflowName;
         private Boolean deltaSingleTrigger;
@@ -1063,6 +1091,7 @@ public class Trigger {
          * @return the dataflow name
          */
         @JsonProperty("dataflow_name")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Dataflow name passed to the function.")
         public String getDataflowName() { return dataflowName; }
 
         /**
@@ -1078,6 +1107,7 @@ public class Trigger {
          * @return the delta-single-trigger flag
          */
         @JsonProperty("delta_single_trigger")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "When true, ignore partitions for delta loads and use them only for initial loads.")
         public Boolean getDeltaSingleTrigger() { return deltaSingleTrigger; }
 
         /**
@@ -1091,6 +1121,7 @@ public class Trigger {
          * Get the list of partitions to generate trigger messages for
          * @return list of partitions
          */
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Partition numbers passed to the function for this dataflow.")
         public List<Integer> getPartitions() { return partitions; }
         /**
          * Sets the partition list used for the dataflow trigger.

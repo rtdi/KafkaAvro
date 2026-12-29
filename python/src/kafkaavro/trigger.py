@@ -237,7 +237,7 @@ class ExecutionLogSchema(ValueSchema):
         self.add_field("source_pointer", avro_datatypes.AvroString(), nullable=True)
         self.add_field("commit_id", avro_datatypes.AvroString(), nullable=True, doc="Transaction id of the last commit")
         self.add_field("load_type", avro_datatypes.AvroString(), nullable=True)
-        self.add_field("id", avro_datatypes.AvroString(), nullable=True)
+        self.add_field("id", avro_datatypes.AvroString(), nullable=False)
         self.add_field("called_by", avro_datatypes.AvroString(), nullable=True)
         self.add_field("called_reason", avro_datatypes.AvroString(), nullable=True)
         self.add_field("start_ts", avro_datatypes.AvroTimestampMicros(), nullable=False, default=0)
@@ -245,7 +245,7 @@ class ExecutionLogSchema(ValueSchema):
         self.add_field("queue_msg_id", avro_datatypes.AvroString(), nullable=True)
         self.add_field("row_count", avro_datatypes.AvroLong(), nullable=True)
         self.add_field("table_row_counts", avro_datatypes.AvroMap(avro_datatypes.AvroInt()), nullable=True, doc="The row counts per table/schema_name")
-        self.set_pks({"producer_name", "dataflow_name", "partition"})
+        self.set_pks({"id"})
 
 
 class ExecutionLogEntry(BaseModel):
