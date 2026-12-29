@@ -24,9 +24,11 @@ import io.rtdi.bigdata.kafka.avro.datatypes.AvroString;
 import io.rtdi.bigdata.kafka.avro.datatypes.RecordSchema;
 import io.rtdi.bigdata.kafka.avro.recordbuilders.ValueSchema;
 
+
 /**
  * ImpactLineage
  */
+@io.swagger.v3.oas.annotations.media.Schema(description = "Describes the dataflow impact lineage for a producer.")
 public class ImpactLineage {
 
     /**
@@ -171,6 +173,7 @@ public class ImpactLineage {
      * @return the target-table map
      */
     @JsonProperty("target_tables")
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Target-table mappings produced by this lineage entry.")
     public Map<String, TargetTable> getTargetTables() {
         return targetTables;
     }
@@ -181,6 +184,7 @@ public class ImpactLineage {
      * @return the producer name
      */
     @JsonProperty("producer_name")
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Producer process name, such as a container or batch-process name.")
     public String getProducerName() {
         return producerName;
     }
@@ -200,6 +204,7 @@ public class ImpactLineage {
      * @return the dataflow name
      */
     @JsonProperty("dataflow_name")
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Name of the dataflow within the producer.")
     public String getDataflowName() {
         return dataflowName;
     }
@@ -263,6 +268,7 @@ public class ImpactLineage {
     /**
      * A SourceTable represents a source table and has a unique, random key.
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Source-table mapping and its connection metadata.")
     public static class SourceTable {
         private String sourceTableName;
         private String sourceConnection;
@@ -339,6 +345,7 @@ public class ImpactLineage {
          * @return the source table name
          */
         @JsonProperty("source_table_name")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Fully qualified source table name.")
         public String getSourceTableName() {
             return sourceTableName;
         }
@@ -358,6 +365,7 @@ public class ImpactLineage {
          * @return the source connection information
          */
         @JsonProperty("source_connection")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Technical connection information for the source system.")
         public String getSourceConnection() {
             return sourceConnection;
         }
@@ -377,6 +385,7 @@ public class ImpactLineage {
          * @return the mapping formula
          */
         @JsonProperty("mapping_formula")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Approximation of the source-table mapping formula.")
         public String getMappingFormula() {
             return mappingFormula;
         }
@@ -396,6 +405,7 @@ public class ImpactLineage {
          * @return the mapping description
          */
         @JsonProperty("mapping_description")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Optional descriptive text for the source-table mapping.")
         public String getMappingDescription() {
             return mappingDescription;
         }
@@ -458,6 +468,7 @@ public class ImpactLineage {
     /**
      * A ColumnSource represents a source table column.
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Source-table column used by a target column.")
     public static class ColumnSource {
         private String sourceColumnName;
 
@@ -542,6 +553,7 @@ public class ImpactLineage {
          * @return the source column name
          */
         @JsonProperty("source_column_name")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Source column name used in the mapping.")
         public String getSourceColumnName() {
             return sourceColumnName;
         }
@@ -584,6 +596,7 @@ public class ImpactLineage {
     /**
      * A TargetTableColumn represents a target table column and contains the column level mapping.
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Target-table column mapping and its source-column dependencies.")
     public static class TargetTableColumn {
         private String columnName;
         private String mappingFormula;
@@ -657,6 +670,7 @@ public class ImpactLineage {
          * @return the target column name
          */
         @JsonProperty("column_name")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Target table column name.")
         public String getColumnName() {
             return columnName;
         }
@@ -676,6 +690,7 @@ public class ImpactLineage {
          * @return the mapping formula
          */
         @JsonProperty("mapping_formula")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Approximation of the target-column mapping formula.")
         public String getMappingFormula() {
             return mappingFormula;
         }
@@ -695,6 +710,7 @@ public class ImpactLineage {
          * @return the mapping description
          */
         @JsonProperty("mapping_description")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Optional descriptive text for the target-column mapping.")
         public String getMappingDescription() {
             return mappingDescription;
         }
@@ -713,6 +729,7 @@ public class ImpactLineage {
          * @return the source-column map
          */
         @JsonProperty("column_sources")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Source-column mappings by source-table key.")
         public Map<String, List<ColumnSource>> getColumnSources() {
             return columnSources;
         }
@@ -773,6 +790,7 @@ public class ImpactLineage {
     /**
      * A TargetTable holds all information about which source tables contribute to it and the column level mapping for each target column.
      */
+    @io.swagger.v3.oas.annotations.media.Schema(description = "Target-table mapping and the source tables and columns that contribute to it.")
     public static class TargetTable {
         private Map<String, SourceTable> sourceTables = new HashMap<>();
         private String targetTableName;
@@ -843,6 +861,7 @@ public class ImpactLineage {
          * @return the source-table map
          */
         @JsonProperty("source_tables")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Source-table mappings keyed by source-table mapping key.")
         public Map<String, SourceTable> getSourceTables() {
             return sourceTables;
         }
@@ -853,6 +872,7 @@ public class ImpactLineage {
          * @return the target table name
          */
         @JsonProperty("target_table_name")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Fully qualified target table name.")
         public String getTargetTableName() {
             return targetTableName;
         }
@@ -872,6 +892,7 @@ public class ImpactLineage {
          * @return the target connection information
          */
         @JsonProperty("target_connection")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Technical connection information for the target system.")
         public String getTargetConnection() {
             return targetConnection;
         }
@@ -890,6 +911,7 @@ public class ImpactLineage {
          * @return the added source-table mapping
          */
         @JsonProperty("target_columns")
+        @io.swagger.v3.oas.annotations.media.Schema(description = "Target-column mappings keyed by target column name.")
         public Map<String, TargetTableColumn> getTargetColumns() {
             return targetColumns;
         }
