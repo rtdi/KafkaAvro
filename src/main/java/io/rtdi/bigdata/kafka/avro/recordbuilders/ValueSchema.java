@@ -104,15 +104,6 @@ public class ValueSchema extends RecordSchema {
 
 
 	/**
-	 * In order to create a complex Avro schema for the value record from scratch, this builder is used.<br>
-	 * It adds mandatory columns to the root level and optional extension columns.
-	 *
-	 * @param name of the schema
-	 * @param namespace optional, to make sure two schemas with the same name but different meanings can be separated
-	 * @param description optional text
-	 * @throws SchemaBuilderException if the schema is invalid
-	 */
-	/**
 	 * Creates a new value schema builder with the given schema name, namespace, and description.
 	 *
 	 * @param name the schema name
