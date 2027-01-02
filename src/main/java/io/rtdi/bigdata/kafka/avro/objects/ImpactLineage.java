@@ -5,12 +5,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.UUID;
 
 import org.apache.avro.AvroTypeException;
 import org.apache.avro.Schema;
 import org.apache.avro.generic.GenericData;
+import org.apache.avro.generic.GenericRecord;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -29,7 +29,7 @@ import io.rtdi.bigdata.kafka.avro.recordbuilders.ValueSchema;
  * ImpactLineage
  */
 @io.swagger.v3.oas.annotations.media.Schema(description = "Describes the dataflow impact lineage for a producer.")
-public class ImpactLineage {
+public class ImpactLineage extends GenericData.Record {
 
     /**
      * The value schema used to describe impact-lineage records.
@@ -97,14 +97,11 @@ public class ImpactLineage {
     }
 
 
-    private Map<String, TargetTable> targetTables = new HashMap<>();
-    private String producerName;
-    private String dataflowName;
-
     /**
      * Creates an empty impact-lineage instance.
      */
     public ImpactLineage() {
+        super(avro_schema);
     }
 
     /**
@@ -114,20 +111,14 @@ public class ImpactLineage {
      * @param dataflowName the dataflow name
      */
     public ImpactLineage(String producerName, String dataflowName) {
-        this.producerName = producerName;
-        this.dataflowName = dataflowName;
+        this();
+        this.put("producer_name", producerName);
+        this.put("dataflow_name", dataflowName);
     }
-
-    /**
-     * Get the current object as GenericRecord
-     * @return GenericRecord
-     */
-    public GenericData.Record toRecord() {
-        GenericData.Record r = new GenericData.Record(avro_schema);
-        r.put("target_tables", TargetTable.create(targetTables));
-        r.put("producer_name", this.producerName);
-        r.put("dataflow_name", this.dataflowName);
-        return r;
+        
+    @JsonIgnore
+    public Schema getSchema() {
+        return super.getSchema();
     }
 
     /**
@@ -138,11 +129,17 @@ public class ImpactLineage {
      * @throws AvroTypeException in case the record does not match the structure
      */
     public static ImpactLineage from(GenericData.Record data) throws AvroTypeException {
-        ImpactLineage t = new ImpactLineage();
-        t.setDataflowName(AvroUtils.getAvroValue(data, "dataflow_name", String.class));
-        t.setProducerName(AvroUtils.getAvroValue(data, "producer_name", String.class));
-        t.setTargetTables(TargetTable.from(AvroUtils.getAvroMapOfRecords(data, "target_tables")));
-        return t;
+        if (data == null) {
+            return null;
+        } else if (data instanceof ImpactLineage i) {
+            return i;
+        } else {
+            ImpactLineage t = new ImpactLineage();
+            t.setDataflowName(AvroUtils.getAvroValue(data, "dataflow_name", String.class));
+            t.setProducerName(AvroUtils.getAvroValue(data, "producer_name", String.class));
+            t.setTargetTables(TargetTable.from(AvroUtils.getAvroMapOfRecords(data, "target_tables")));
+            return t;
+        }
     }
     
 	/**
@@ -168,6 +165,24 @@ public class ImpactLineage {
 		return om.writeValueAsString(this);
     }
 
+    @SuppressWarnings("unchecked")
+	public static Map<String, TargetTable> castMapOfTargetTable(Object o) {
+		if (o == null) {
+			return null;
+		} else if (o instanceof Map<?, ?> l) {
+			for ( Entry<?, ?> obj : l.entrySet()) {
+				if (!(obj.getValue() instanceof GenericRecord)) {
+					throw new AvroTypeException("The provided map value contains elements other than an Avro Record");
+				} else if (!(obj.getKey() instanceof String)) {
+					throw new AvroTypeException("The provided map key contains elements other than a String");
+				}
+			}
+			return (Map<String, TargetTable>) o;
+		} else {
+			throw new AvroTypeException("The provided object is not a map");
+		}
+	}
+
     /**
      * Gets the target-table mapping collection.
      * @return the target-table map
@@ -175,7 +190,7 @@ public class ImpactLineage {
     @JsonProperty("target_tables")
     @io.swagger.v3.oas.annotations.media.Schema(description = "Target-table mappings produced by this lineage entry.")
     public Map<String, TargetTable> getTargetTables() {
-        return targetTables;
+        return castMapOfTargetTable(this.get("target_tables"));
     }
 
     /**
@@ -186,7 +201,7 @@ public class ImpactLineage {
     @JsonProperty("producer_name")
     @io.swagger.v3.oas.annotations.media.Schema(description = "Producer process name, such as a container or batch-process name.")
     public String getProducerName() {
-        return producerName;
+        return AvroUtils.getAvroValue(this, "producer_name", String.class);
     }
 
     /**
@@ -195,7 +210,7 @@ public class ImpactLineage {
      * @param producerName the producer name
      */
     public void setProducerName(String producerName) {
-        this.producerName = producerName;
+        this.put("producer_name", producerName);
     }
 
     /**
@@ -206,7 +221,7 @@ public class ImpactLineage {
     @JsonProperty("dataflow_name")
     @io.swagger.v3.oas.annotations.media.Schema(description = "Name of the dataflow within the producer.")
     public String getDataflowName() {
-        return dataflowName;
+        return AvroUtils.getAvroValue(this, "dataflow_name", String.class);
     }
 
     /**
@@ -215,7 +230,7 @@ public class ImpactLineage {
      * @param dataflowName the dataflow name
      */
     public void setDataflowName(String dataflowName) {
-        this.dataflowName = dataflowName;
+        this.put("dataflow_name", dataflowName);
     }
 
     /**
@@ -224,7 +239,7 @@ public class ImpactLineage {
      * @param targetTables the target-table map
      */
     public void setTargetTables(Map<String, TargetTable> targetTables) {
-        this.targetTables = targetTables;
+        this.put("target_tables", targetTables);
     }
 
     /**
@@ -236,50 +251,29 @@ public class ImpactLineage {
      */
     public TargetTable addTargetTable(String targetTableName, String targetConnection) {
         TargetTable targetTable = new TargetTable(targetTableName, targetConnection);
-        if (!targetTables.containsKey(targetTable.getKey())) {
-            targetTables.put(targetTable.getKey(), targetTable);
-            return targetTable;
-        } else {
+        Map<String, TargetTable> targetTables = getTargetTables();
+        if (targetTables == null) {
+            targetTables = new HashMap<>();
+            this.put("target_tables", targetTables);
+        } else if (targetTables.containsKey(targetTable.getKey())) {
             throw new RuntimeException("Table of that name exists already as target");
         }
-    }
-
-    /**
-     * Returns a hash code based on the parent function name.
-     *
-     * @return the hash code for this event set
-     */
-    @Override
-    public int hashCode() { return Objects.hashCode(this.producerName); }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null) {
-            return false;
-        } else if (o instanceof ImpactLineage t) {
-            return Objects.equals(this.producerName, t.producerName) && 
-                Objects.equals(this.dataflowName, t.dataflowName) && 
-                AvroUtils.isEqual(this.targetTables, t.targetTables);
-        } else {
-            return false;
-        }
+        targetTables.put(targetTable.getKey(), targetTable);
+        return targetTable;
     }
 
     /**
      * A SourceTable represents a source table and has a unique, random key.
      */
     @io.swagger.v3.oas.annotations.media.Schema(description = "Source-table mapping and its connection metadata.")
-    public static class SourceTable {
-        private String sourceTableName;
-        private String sourceConnection;
-        private String mappingFormula;
-        private String mappingDescription;
-        private String key = UUID.randomUUID().toString();
+    public static class SourceTable extends GenericData.Record {
+        private String key;
 
         /**
          * Creates an empty source-table mapping.
          */
         public SourceTable() {
+            super(ImpactLineage.avro_schema_sourcetable);
         }
 
         /**
@@ -291,52 +285,43 @@ public class ImpactLineage {
          * @param mappingDescription the descriptive text for the mapping
          */
         public SourceTable(String sourceTableName, String sourceConnection, String mappingFormula, String mappingDescription) {
-            this.sourceTableName = sourceTableName;
-            this.sourceConnection = sourceConnection;
-            this.mappingFormula = mappingFormula;
-            this.mappingDescription = mappingDescription;
+            this();
+            this.put("source_table_name", sourceTableName);
+            this.put("source_connection", sourceConnection);
+            this.put("mapping_formula", mappingFormula);
+            this.put("mapping_description", mappingDescription);
         }
 
-        private static Map<String, SourceTable> from(Map<String, GenericData.Record> data) throws AvroTypeException {
+        private static Map<String, SourceTable> from(Map<String, ? extends GenericRecord> data) throws AvroTypeException {
             if (data == null) {
                 return null;
             } else {
                 Map<String, SourceTable> m = new HashMap<>();
-                for(Entry<String, GenericData.Record> e : data.entrySet()) {
-                    m.put(e.getKey(), SourceTable.from(e.getValue()));
+                for(Entry<String, ? extends GenericRecord> e : data.entrySet()) {
+                    m.put(e.getKey(), SourceTable.from((GenericRecord) e.getValue()));
                 }
                 return m;
             }
         }
 
-        private static SourceTable from(GenericData.Record data) {
-            SourceTable t = new SourceTable();
-            t.setSourceTableName(AvroUtils.getAvroValue(data, "source_table_name", String.class));
-            t.setSourceConnection(AvroUtils.getAvroValue(data, "source_connection", String.class));
-            t.setMappingFormula(AvroUtils.getAvroValue(data, "mapping_formula", String.class));
-            t.setMappingDescription(AvroUtils.getAvroValue(data, "mapping_description", String.class));
-            return t;
-        }
-
-        private static Map<String, GenericData.Record> create(Map<String, SourceTable> sourcetables) {
-            if (sourcetables == null) {
+        private static SourceTable from(GenericRecord data) {
+            if (data == null) {
                 return null;
+            } else if (data instanceof SourceTable s) {
+                return s;
             } else {
-                Map<String, GenericData.Record> records = new HashMap<>();
-                for (Entry<String, SourceTable> e : sourcetables.entrySet()) {
-                    records.put(e.getKey(), e.getValue().create());
-                }
-                return records;
+                SourceTable t = new SourceTable();
+                t.setSourceTableName(AvroUtils.getAvroValue(data, "source_table_name", String.class));
+                t.setSourceConnection(AvroUtils.getAvroValue(data, "source_connection", String.class));
+                t.setMappingFormula(AvroUtils.getAvroValue(data, "mapping_formula", String.class));
+                t.setMappingDescription(AvroUtils.getAvroValue(data, "mapping_description", String.class));
+                return t;
             }
         }
-
-        private GenericData.Record create() {
-            GenericData.Record r = new GenericData.Record(avro_schema_sourcetable);
-            r.put("source_table_name", this.sourceTableName);
-            r.put("source_connection", this.sourceConnection);
-            r.put("mapping_formula", this.mappingFormula);
-            r.put("mapping_description", this.mappingDescription);
-            return r;
+        
+        @JsonIgnore
+        public Schema getSchema() {
+            return super.getSchema();
         }
 
         /**
@@ -347,7 +332,7 @@ public class ImpactLineage {
         @JsonProperty("source_table_name")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Fully qualified source table name.")
         public String getSourceTableName() {
-            return sourceTableName;
+            return AvroUtils.getAvroValue(this, "source_table_name", String.class);
         }
 
         /**
@@ -356,7 +341,7 @@ public class ImpactLineage {
          * @param sourceTableName the source table name
          */
         public void setSourceTableName(String sourceTableName) {
-            this.sourceTableName = sourceTableName;
+            this.put("source_table_name", sourceTableName);
         }
 
         /**
@@ -367,7 +352,7 @@ public class ImpactLineage {
         @JsonProperty("source_connection")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Technical connection information for the source system.")
         public String getSourceConnection() {
-            return sourceConnection;
+            return AvroUtils.getAvroValue(this, "source_connection", String.class);
         }
 
         /**
@@ -376,7 +361,7 @@ public class ImpactLineage {
          * @param sourceConnection the source connection information
          */
         public void setSourceConnection(String sourceConnection) {
-            this.sourceConnection = sourceConnection;
+            this.put("source_connection", sourceConnection);
         }
 
         /**
@@ -387,7 +372,7 @@ public class ImpactLineage {
         @JsonProperty("mapping_formula")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Approximation of the source-table mapping formula.")
         public String getMappingFormula() {
-            return mappingFormula;
+            return AvroUtils.getAvroValue(this, "mapping_formula", String.class);
         }
 
         /**
@@ -396,7 +381,7 @@ public class ImpactLineage {
          * @param mappingFormula the mapping formula
          */
         public void setMappingFormula(String mappingFormula) {
-            this.mappingFormula = mappingFormula;
+            this.put("mapping_formula", mappingFormula);
         }
 
         /**
@@ -407,7 +392,7 @@ public class ImpactLineage {
         @JsonProperty("mapping_description")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Optional descriptive text for the source-table mapping.")
         public String getMappingDescription() {
-            return mappingDescription;
+            return AvroUtils.getAvroValue(this, "mapping_description", String.class);
         }
 
         /**
@@ -416,7 +401,7 @@ public class ImpactLineage {
          * @param mappingDescription the mapping description
          */
         public void setMappingDescription(String mappingDescription) {
-            this.mappingDescription = mappingDescription;
+            this.put("mapping_description", mappingDescription);
         }
 
         /**
@@ -424,35 +409,13 @@ public class ImpactLineage {
          *
          * @return the mapping key
          */
+        @JsonIgnore
         public String getKey() {
+            if (this.key == null) {
+                key = UUID.randomUUID().toString();
+                setKey(key);
+            }
             return key;
-        }
-
-        /**
-         * Returns a hash code based on the source table name.
-         *
-         * @return the hash code for this mapping
-         */
-        @Override
-        public int hashCode() {
-            return Objects.hash(sourceTableName);
-        }
-
-        /**
-         * Compares this source-table mapping to another object for equality.
-         *
-         * @param obj the object to compare against
-         * @return {@code true} when the two mappings are equivalent
-         */
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            SourceTable that = (SourceTable) obj;
-            return Objects.equals(sourceTableName, that.sourceTableName) &&
-                Objects.equals(sourceConnection, that.sourceConnection) &&
-                Objects.equals(mappingFormula, that.mappingFormula) &&
-                Objects.equals(mappingDescription, that.mappingDescription);
         }
 
         /**
@@ -469,13 +432,13 @@ public class ImpactLineage {
      * A ColumnSource represents a source table column.
      */
     @io.swagger.v3.oas.annotations.media.Schema(description = "Source-table column used by a target column.")
-    public static class ColumnSource {
-        private String sourceColumnName;
+    public static class ColumnSource extends GenericData.Record {
 
         /**
          * Creates an empty source-column mapping.
          */
         public ColumnSource() {
+            super(avro_schema_columnsource);
         }
 
         /**
@@ -484,7 +447,8 @@ public class ImpactLineage {
          * @param sourceColumnName the source column name
          */
         public ColumnSource(String sourceColumnName) {
-            this.sourceColumnName = sourceColumnName;
+            this();
+            this.put("source_column_name", sourceColumnName);
         }
 
         @SuppressWarnings("rawtypes")
@@ -518,33 +482,20 @@ public class ImpactLineage {
         }
 
         private static ColumnSource from(GenericData.Record data) {
-            ColumnSource t = new ColumnSource();
-            t.setSourceColumnName(AvroUtils.getAvroValue(data, "source_column_name", String.class));
-            return t;
-        }
-
-        private static Map<String, List<GenericData.Record>> create(Map<String, List<ColumnSource>> columns) {
-            if (columns == null) {
+            if (data == null) {
                 return null;
+            } else if (data instanceof ColumnSource) {
+                return (ColumnSource) data;
             } else {
-                Map<String, List<GenericData.Record>> records = new HashMap<>();
-                for (Entry<String, List<ColumnSource>> e : columns.entrySet()) {
-                    if (e != null) {
-                        List<GenericData.Record> l = new ArrayList<>();
-                        for( ColumnSource r : e.getValue()) {
-                            l.add(r.create());
-                        }
-                        records.put(e.getKey(), l);
-                    }
-                }
-                return records;
+                ColumnSource t = new ColumnSource();
+                t.put("source_column_name", AvroUtils.getAvroValue(data, "source_column_name", String.class));
+                return t;
             }
         }
-
-        private GenericData.Record create() {
-            GenericData.Record r = new GenericData.Record(avro_schema_columnsource);
-            r.put("source_column_name", this.sourceColumnName);
-            return r;
+        
+        @JsonIgnore
+        public Schema getSchema() {
+            return super.getSchema();
         }
 
         /**
@@ -555,7 +506,7 @@ public class ImpactLineage {
         @JsonProperty("source_column_name")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Source column name used in the mapping.")
         public String getSourceColumnName() {
-            return sourceColumnName;
+            return AvroUtils.getAvroValue(this, "source_column_name", String.class);
         }
 
         /**
@@ -564,31 +515,7 @@ public class ImpactLineage {
          * @param sourceColumnName the source column name
          */
         public void setSourceColumnName(String sourceColumnName) {
-            this.sourceColumnName = sourceColumnName;
-        }
-
-        /**
-         * Returns a hash code based on the source column name.
-         *
-         * @return the hash code for this mapping
-         */
-        @Override
-        public int hashCode() {
-            return Objects.hash(sourceColumnName);
-        }
-
-        /**
-         * Compares this source-column mapping to another object for equality.
-         *
-         * @param obj the object to compare against
-         * @return {@code true} when the two mappings are equivalent
-         */
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            ColumnSource that = (ColumnSource) obj;
-            return Objects.equals(sourceColumnName, that.sourceColumnName);
+            this.put("source_column_name", sourceColumnName);
         }
 
     }
@@ -597,16 +524,13 @@ public class ImpactLineage {
      * A TargetTableColumn represents a target table column and contains the column level mapping.
      */
     @io.swagger.v3.oas.annotations.media.Schema(description = "Target-table column mapping and its source-column dependencies.")
-    public static class TargetTableColumn {
-        private String columnName;
-        private String mappingFormula;
-        private String mappingDescription;
-        private Map<String, List<ColumnSource>> columnSources = new HashMap<>();
+    public static class TargetTableColumn extends GenericData.Record {
 
         /**
          * Creates an empty target-table column mapping.
          */
         public TargetTableColumn() {
+            super(avro_schema_targettablecolumn);
         }
 
         /**
@@ -617,53 +541,44 @@ public class ImpactLineage {
          * @param mappingDescription the descriptive text for the mapping
          */
         public TargetTableColumn(String columnName, String mappingFormula, String mappingDescription) {
-            this.columnName = columnName;
-            this.mappingFormula = mappingFormula;
-            this.mappingDescription = mappingDescription;
+            this();
+            this.put("column_name", columnName);
+            this.put("mapping_formula", mappingFormula);
+            this.put("mapping_description", mappingDescription);
         }
 
-        private static Map<String, TargetTableColumn> from(Map<String, GenericData.Record> data) throws AvroTypeException {
+        private static Map<String, TargetTableColumn> from(Map<String, GenericRecord> data) throws AvroTypeException {
             if (data == null) {
                 return null;
             } else {
                 Map<String, TargetTableColumn> m = new HashMap<>();
-                for(Entry<String, GenericData.Record> e : data.entrySet()) {
+                for(Entry<String, GenericRecord> e : data.entrySet()) {
                     m.put(e.getKey(), TargetTableColumn.from(e.getValue()));
                 }
                 return m;
             }
         }
 
-        private static TargetTableColumn from(GenericData.Record data) {
-            TargetTableColumn t = new TargetTableColumn();
-            t.setColumnName(AvroUtils.getAvroValue(data, "column_name", String.class));
-            t.setMappingFormula(AvroUtils.getAvroValue(data, "mapping_formula", String.class));
-            t.setMappingDescription(AvroUtils.getAvroValue(data, "mapping_description", String.class));
-            t.setColumnSources(ColumnSource.from(AvroUtils.getAvroMap(data, "column_sources", List.class)));
-            return t;
-        }
-
-        private static Map<String, GenericData.Record> create(Map<String, TargetTableColumn> columns) {
-            if (columns == null) {
+        private static TargetTableColumn from(GenericRecord data) {
+            if (data == null) {
                 return null;
+            } else if (data instanceof TargetTableColumn t) {
+                return t;
             } else {
-                Map<String, GenericData.Record> records = new HashMap<>();
-                for (Entry<String, TargetTableColumn> e : columns.entrySet()) {
-                    records.put(e.getKey(), e.getValue().create());
-                }
-                return records;
+                TargetTableColumn t = new TargetTableColumn();
+                t.setColumnName(AvroUtils.getAvroValue(data, "column_name", String.class));
+                t.setMappingFormula(AvroUtils.getAvroValue(data, "mapping_formula", String.class));
+                t.setMappingDescription(AvroUtils.getAvroValue(data, "mapping_description", String.class));
+                t.setColumnSources(ColumnSource.from(AvroUtils.getAvroMap(data, "column_sources", List.class)));
+                return t;
             }
         }
 
-        private GenericData.Record create() {
-            GenericData.Record r = new GenericData.Record(avro_schema_targettablecolumn);
-            r.put("column_name", this.columnName);
-            r.put("mapping_formula", this.mappingFormula);
-            r.put("mapping_description", this.mappingDescription);
-            r.put("column_sources", ColumnSource.create(this.columnSources));
-            return r;
+        @JsonIgnore
+        public Schema getSchema() {
+            return super.getSchema();
         }
-
+        
         /**
          * Gets the target column name.
          *
@@ -672,7 +587,7 @@ public class ImpactLineage {
         @JsonProperty("column_name")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Target table column name.")
         public String getColumnName() {
-            return columnName;
+            return AvroUtils.getAvroValue(this, "column_name", String.class);
         }
 
         /**
@@ -681,7 +596,7 @@ public class ImpactLineage {
          * @param columnName the target column name
          */
         public void setColumnName(String columnName) {
-            this.columnName = columnName;
+            this.put("column_name", columnName);
         }
 
         /**
@@ -692,7 +607,7 @@ public class ImpactLineage {
         @JsonProperty("mapping_formula")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Approximation of the target-column mapping formula.")
         public String getMappingFormula() {
-            return mappingFormula;
+            return AvroUtils.getAvroValue(this, "mapping_formula", String.class);
         }
 
         /**
@@ -701,7 +616,7 @@ public class ImpactLineage {
          * @param mappingFormula the mapping formula
          */
         public void setMappingFormula(String mappingFormula) {
-            this.mappingFormula = mappingFormula;
+            this.put("mapping_formula", mappingFormula);
         }
 
         /**
@@ -712,7 +627,7 @@ public class ImpactLineage {
         @JsonProperty("mapping_description")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Optional descriptive text for the target-column mapping.")
         public String getMappingDescription() {
-            return mappingDescription;
+            return AvroUtils.getAvroValue(this, "mapping_description", String.class);
         }
 
         /**
@@ -721,8 +636,32 @@ public class ImpactLineage {
          * @param mappingDescription the mapping description
          */
         public void setMappingDescription(String mappingDescription) {
-            this.mappingDescription = mappingDescription;
+            this.put("mapping_description", mappingDescription);
         }
+
+    @SuppressWarnings("unchecked")
+	public static Map<String, List<ColumnSource>> castMapOfTargetTable(Object o) {
+		if (o == null) {
+			return null;
+		} else if (o instanceof Map<?, ?> m) {
+			for ( Entry<?, ?> obj : m.entrySet()) {
+				if (!(obj.getValue() instanceof List<?> l)) {
+					throw new AvroTypeException("The provided map value contains elements other than a List");
+				} else if (!(obj.getKey() instanceof String)) {
+					throw new AvroTypeException("The provided map key contains elements other than a String");
+				} else {
+					for (Object item : l) {
+						if (!(item instanceof ColumnSource)) {
+							throw new AvroTypeException("The provided map value contains elements other than a ColumnSource");
+						}
+					}
+				}
+			}
+			return (Map<String, List<ColumnSource>>) o;
+		} else {
+			throw new AvroTypeException("The provided object is not a map");
+		}
+	}
 
         /**
          * Gets the source-column mapping collection for the target column.
@@ -731,7 +670,7 @@ public class ImpactLineage {
         @JsonProperty("column_sources")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Source-column mappings by source-table key.")
         public Map<String, List<ColumnSource>> getColumnSources() {
-            return columnSources;
+            return castMapOfTargetTable(this.get("column_sources"));
         }
 
         /**
@@ -741,6 +680,11 @@ public class ImpactLineage {
          * @param sourceColumnName the source column name
          */
         public void addColumnSource(SourceTable sourceTable, String sourceColumnName) {
+            Map<String, List<ColumnSource>> columnSources = getColumnSources();
+            if (columnSources == null) {
+                columnSources = new HashMap<>();
+                this.put("column_sources", columnSources);
+            }
             List<ColumnSource> list = columnSources.get(sourceTable.getKey());
             if (list == null) {
                 list = new ArrayList<>();
@@ -750,39 +694,12 @@ public class ImpactLineage {
         }
 
         /**
-         * Returns a hash code based on the target column name.
-         *
-         * @return the hash code for this mapping
-         */
-        @Override
-        public int hashCode() {
-            return Objects.hash(columnName);
-        }
-
-        /**
-         * Compares this target-column mapping to another object for equality.
-         *
-         * @param obj the object to compare against
-         * @return {@code true} when the two mappings are equivalent
-         */
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            TargetTableColumn that = (TargetTableColumn) obj;
-            return Objects.equals(columnName, that.columnName) &&
-                Objects.equals(mappingFormula, that.mappingFormula) &&
-                Objects.equals(mappingDescription, that.mappingDescription) &&
-                Objects.equals(columnSources, that.columnSources);
-        }
-
-        /**
          * Replaces the source-column mapping collection for the target column.
          *
          * @param columnSources the source-column map
          */
         public void setColumnSources(Map<String, List<ColumnSource>> columnSources) {
-            this.columnSources = columnSources;
+            this.put("column_sources", columnSources);
         }
 
     }
@@ -791,16 +708,13 @@ public class ImpactLineage {
      * A TargetTable holds all information about which source tables contribute to it and the column level mapping for each target column.
      */
     @io.swagger.v3.oas.annotations.media.Schema(description = "Target-table mapping and the source tables and columns that contribute to it.")
-    public static class TargetTable {
-        private Map<String, SourceTable> sourceTables = new HashMap<>();
-        private String targetTableName;
-        private String targetConnection;
-        private Map<String, TargetTableColumn> targetColumns = new HashMap<>();
+    public static class TargetTable extends GenericData.Record {
 
         /**
          * Creates an empty target-table mapping.
          */
         public TargetTable() {
+            super(ImpactLineage.avro_schema_targettable);
         }
 
         /**
@@ -810,23 +724,24 @@ public class ImpactLineage {
          * @param targetConnection the target connection information
          */
         public TargetTable(String targetTableName, String targetConnection) {
-            this.targetTableName = targetTableName;
-            this.targetConnection = targetConnection;
+            this();
+            this.put("target_table_name", targetTableName);
+            this.put("target_connection", targetConnection);
         }
 
-        private static Map<String, TargetTable> from(Map<String, GenericData.Record> data) throws AvroTypeException {
+        private static Map<String, TargetTable> from(Map<String, GenericRecord> data) throws AvroTypeException {
             if (data == null) {
                 return null;
             } else {
                 Map<String, TargetTable> m = new HashMap<>();
-                for(Entry<String, GenericData.Record> e : data.entrySet()) {
+                for(Entry<String, GenericRecord> e : data.entrySet()) {
                     m.put(e.getKey(), TargetTable.from(e.getValue()));
                 }
                 return m;
             }
         }
 
-        private static TargetTable from(GenericData.Record data) {
+        private static TargetTable from(GenericRecord data) {
             TargetTable t = new TargetTable();
             t.setTargetTableName(AvroUtils.getAvroValue(data, "target_table_name", String.class));
             t.setTargetConnection(AvroUtils.getAvroValue(data, "target_connection", String.class));
@@ -835,25 +750,27 @@ public class ImpactLineage {
             return t;
         }
 
-        private static Map<String, GenericData.Record> create(Map<String, TargetTable> targettables) {
-            if (targettables == null) {
-                return null;
-            } else {
-                Map<String, GenericData.Record> records = new HashMap<>();
-                for (Entry<String, TargetTable> e : targettables.entrySet()) {
-                    records.put(e.getKey(), e.getValue().create());
-                }
-                return records;
-            }
+        @JsonIgnore
+        public Schema getSchema() {
+            return super.getSchema();
         }
 
-        private GenericData.Record create() {
-            GenericData.Record r = new GenericData.Record(avro_schema_targettable);
-            r.put("source_tables", SourceTable.create(this.sourceTables));
-            r.put("target_table_name", this.targetTableName);
-            r.put("target_connection", this.targetConnection);
-            r.put("target_columns", TargetTableColumn.create(this.targetColumns));
-            return r;
+        @SuppressWarnings("unchecked")
+        public static Map<String, SourceTable> castMapOfSourceTable(Object o) {
+            if (o == null) {
+                return null;
+            } else if (o instanceof Map<?, ?> l) {
+                for ( Entry<?, ?> obj : l.entrySet()) {
+                    if (!(obj.getValue() instanceof GenericRecord)) {
+                        throw new AvroTypeException("The provided map value contains elements other than an Avro Record");
+                    } else if (!(obj.getKey() instanceof String)) {
+                        throw new AvroTypeException("The provided map key contains elements other than a String");
+                    }
+                }
+                return (Map<String, SourceTable>) o;
+            } else {
+                throw new AvroTypeException("The provided object is not a map");
+            }
         }
 
         /**
@@ -863,7 +780,7 @@ public class ImpactLineage {
         @JsonProperty("source_tables")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Source-table mappings keyed by source-table mapping key.")
         public Map<String, SourceTable> getSourceTables() {
-            return sourceTables;
+            return castMapOfSourceTable(this.get("source_tables"));
         }
 
         /**
@@ -874,7 +791,7 @@ public class ImpactLineage {
         @JsonProperty("target_table_name")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Fully qualified target table name.")
         public String getTargetTableName() {
-            return targetTableName;
+            return AvroUtils.getAvroValue(this, "target_table_name", String.class);
         }
 
         /**
@@ -883,7 +800,7 @@ public class ImpactLineage {
          * @param targetTableName the target table name
          */
         public void setTargetTableName(String targetTableName) {
-            this.targetTableName = targetTableName;
+            this.put("target_table_name", targetTableName);
         }
 
         /**
@@ -894,7 +811,7 @@ public class ImpactLineage {
         @JsonProperty("target_connection")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Technical connection information for the target system.")
         public String getTargetConnection() {
-            return targetConnection;
+            return AvroUtils.getAvroValue(this, "target_connection", String.class);
         }
 
         /**
@@ -903,7 +820,25 @@ public class ImpactLineage {
          * @param targetConnection the target connection information
          */
         public void setTargetConnection(String targetConnection) {
-            this.targetConnection = targetConnection;
+            this.put("target_connection", targetConnection);
+        }
+
+        @SuppressWarnings("unchecked")
+        public static Map<String, TargetTableColumn> castMapOfTargetTableColumn(Object o) {
+            if (o == null) {
+                return null;
+            } else if (o instanceof Map<?, ?> l) {
+                for ( Entry<?, ?> obj : l.entrySet()) {
+                    if (!(obj.getValue() instanceof GenericRecord)) {
+                        throw new AvroTypeException("The provided map value contains elements other than an Avro Record");
+                    } else if (!(obj.getKey() instanceof String)) {
+                        throw new AvroTypeException("The provided map key contains elements other than a String");
+                    }
+                }
+                return (Map<String, TargetTableColumn>) o;
+            } else {
+                throw new AvroTypeException("The provided object is not a map");
+            }
         }
 
         /**
@@ -913,7 +848,7 @@ public class ImpactLineage {
         @JsonProperty("target_columns")
         @io.swagger.v3.oas.annotations.media.Schema(description = "Target-column mappings keyed by target column name.")
         public Map<String, TargetTableColumn> getTargetColumns() {
-            return targetColumns;
+            return castMapOfTargetTableColumn(this.get("target_columns"));
         }
 
         /**
@@ -923,7 +858,7 @@ public class ImpactLineage {
          */
         @JsonIgnore
         public String getKey() {
-            return targetTableName + "_" + targetConnection;
+            return AvroUtils.getAvroValue(this, "target_table_name", String.class) + "_" + AvroUtils.getAvroValue(this, "target_connection", String.class);
         }
 
         /**
@@ -932,7 +867,7 @@ public class ImpactLineage {
          * @param sourceTables the source-table map
          */
         public void setSourceTables(Map<String, SourceTable> sourceTables) {
-            this.sourceTables = sourceTables;
+            this.put("source_tables", sourceTables);
         }
 
         /**
@@ -941,7 +876,7 @@ public class ImpactLineage {
          * @param targetColumns the target-column map
          */
         public void setTargetColumns(Map<String, TargetTableColumn> targetColumns) {
-            this.targetColumns = targetColumns;
+            this.put("target_columns", targetColumns);
         }
 
         /**
@@ -951,12 +886,29 @@ public class ImpactLineage {
          * @return the added source-table mapping
          */
         public SourceTable addSourceTable(SourceTable table) {
-            if (!sourceTables.containsKey(table.getKey())) {
-                sourceTables.put(table.getKey(), table);
-                return table;
-            } else {
+            Map<String, SourceTable> sourceTables = getSourceTables();
+            if (sourceTables == null) {
+                sourceTables = new HashMap<>();
+                setSourceTables(sourceTables);
+            } else if (sourceTables.containsKey(table.getKey())) {
                 throw new RuntimeException("Such a table exists already");
             }
+            sourceTables.put(table.getKey(), table);
+            return table;
+        }
+
+        /**
+         * Add a target column mapping to the target table.
+         * 
+         * @param column the target column mapping to add
+         */
+        public void addTargetColumn(TargetTableColumn column) {
+            Map<String, TargetTableColumn> targetcolumns = getTargetColumns();
+            if (targetcolumns == null) {
+                targetcolumns = new HashMap<>();
+                setTargetColumns(targetcolumns);
+            }
+            targetcolumns.put(column.getColumnName(), column);
         }
 
         /**
@@ -971,7 +923,7 @@ public class ImpactLineage {
             TargetTableColumn column = new TargetTableColumn(targetColumnName,
                     "= " + source.getSourceTableName() + "." + sourceColumnName,
                     mappingDescription);
-            targetColumns.put(targetColumnName, column);
+            addTargetColumn(column);
             column.addColumnSource(source, sourceColumnName);
         }
 
@@ -986,7 +938,7 @@ public class ImpactLineage {
          */
         public void addSingleSourceColumnMapping(SourceTable source, String sourceColumnName, String targetColumnName, String formula, String mappingDescription) {
             TargetTableColumn column = new TargetTableColumn(targetColumnName, formula, mappingDescription);
-            targetColumns.put(targetColumnName, column);
+            addTargetColumn(column);
             column.addColumnSource(source, sourceColumnName);
         }
 
@@ -999,34 +951,7 @@ public class ImpactLineage {
          */
         public void addConstantMapping(String targetColumnName, String formula, String mappingDescription) {
             TargetTableColumn column = new TargetTableColumn(targetColumnName, formula, mappingDescription);
-            targetColumns.put(targetColumnName, column);
-        }
-
-        /**
-         * Returns a hash code based on the target table name.
-         *
-         * @return the hash code for this target-table mapping
-         */
-        @Override
-        public int hashCode() {
-            return Objects.hash(targetTableName);
-        }
-
-        /**
-         * Compares this target-table mapping to another object for equality.
-         *
-         * @param obj the object to compare against
-         * @return {@code true} when the two mappings are equivalent
-         */
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            TargetTable that = (TargetTable) obj;
-            return AvroUtils.isEqual(sourceTables, that.sourceTables) && 
-                Objects.equals(targetTableName, that.targetTableName) && 
-                Objects.equals(targetConnection, that.targetConnection) && 
-                AvroUtils.isEqual(targetColumns, that.targetColumns);
+            addTargetColumn(column);
         }
     }
 }

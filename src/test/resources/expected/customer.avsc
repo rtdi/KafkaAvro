@@ -1,244 +1,324 @@
 {
-  "type" : "record",
-  "name" : "CUSTOMER",
-  "fields" : [ {
-    "name" : "__change_type",
-    "type" : {
-      "type" : "string",
-      "logicalType" : "VARCHAR",
-      "length" : 1
-    },
-    "doc" : "Indicates how the row is to be processed: Insert, Update, Delete, upsert/Autocorrect, eXterminate, Truncate,...",
-    "default" : "UPSERT",
-    "__originalname" : "__change_type",
-    "__internal" : true,
-    "__technical" : true
-  }, {
-    "name" : "__truncate",
-    "type" : {
-      "type" : "map",
-      "values" : {
-        "type" : "string",
-        "logicalType" : "STRING"
-      },
-      "logicalType" : "MAP"
-    },
-    "doc" : "In case of a change type of TRUNCATE, this map contains the fields to identify the set of rows to be deleted",
-    "__originalname" : "__truncate"
-  }, {
-    "name" : "__change_time",
-    "type" : {
-      "type" : "long",
-      "logicalType" : "timestamp-millis"
-    },
-    "doc" : "Timestamp of the transaction. All rows of the transaction have the same value.",
-    "default" : 0,
-    "__originalname" : "__change_time",
-    "__internal" : true,
-    "__technical" : true
-  }, {
-    "name" : "__source_rowid",
-    "type" : [ "null", {
-      "type" : "string",
-      "logicalType" : "VARCHAR",
-      "length" : 30
-    } ],
-    "doc" : "Optional unqiue and static pointer to the row, e.g. Oracle rowid",
-    "default" : null,
-    "__originalname" : "__source_rowid",
-    "__internal" : true,
-    "__technical" : true
-  }, {
-    "name" : "__source_transaction",
-    "type" : [ "null", {
-      "type" : "string",
-      "logicalType" : "VARCHAR",
-      "length" : 255
-    } ],
-    "doc" : "Optional source transaction information for auditing",
-    "default" : null,
-    "__originalname" : "__source_transaction",
-    "__internal" : true,
-    "__technical" : true
-  }, {
-    "name" : "__source_system",
-    "type" : [ "null", {
-      "type" : "string",
-      "logicalType" : "VARCHAR",
-      "length" : 30
-    } ],
-    "doc" : "Optional source system information for auditing",
-    "default" : null,
-    "__originalname" : "__source_system",
-    "__internal" : true,
-    "__technical" : true
-  }, {
-    "name" : "__extension_map",
-    "type" : [ "null", {
-      "type" : "map",
-      "values" : {
-        "type" : "string",
-        "logicalType" : "STRING"
-      },
-      "logicalType" : "MAP"
-    } ],
-    "doc" : "Add more values as a map beyond the official logical data model",
-    "default" : null,
-    "__originalname" : "__extension_map",
-    "__internal" : true
-  }, {
-    "name" : "__audit",
-    "type" : [ "null", {
-      "type" : "record",
-      "name" : "__audit",
-      "doc" : "If data is transformed this information is recorded here",
-      "fields" : [ {
-        "name" : "__transformresult",
-        "type" : {
-          "type" : "string",
-          "logicalType" : "VARCHAR",
-          "length" : 4
+    "__originalname": "CUSTOMER",
+    "data_classifications": [
+        "GDPR",
+        "EAR"
+    ],
+    "data_product_owner_email": "owner@company.com",
+    "fields": [
+        {
+            "__internal": true,
+            "__originalname": "__change_type",
+            "__technical": true,
+            "default": "A",
+            "doc": "Indicates how the row is to be processed: Insert, Update, Delete, upsert/Autocorrect, eXterminate, Truncate,...",
+            "name": "__change_type",
+            "type": {
+                "length": 1,
+                "logicalType": "VARCHAR",
+                "type": "string"
+            }
         },
-        "doc" : "Is the record PASS, FAILED or WARN?",
-        "__originalname" : "__transformresult"
-      }, {
-        "name" : "__details",
-        "type" : [ "null", {
-          "type" : "array",
-          "items" : {
-            "type" : "record",
-            "name" : "__audit_details",
-            "doc" : "Details of all transformations",
-            "fields" : [ {
-              "name" : "__transformationname",
-              "type" : {
-                "type" : "string",
-                "logicalType" : "NVARCHAR",
-                "length" : 1024
-              },
-              "doc" : "A name identifying the applied transformation",
-              "__originalname" : "__transformationname"
-            }, {
-              "name" : "__transformresult",
-              "type" : {
-                "type" : "string",
-                "logicalType" : "VARCHAR",
-                "length" : 4
-              },
-              "doc" : "Is the record PASS, FAIL or WARN?",
-              "__originalname" : "__transformresult"
-            }, {
-              "name" : "__transformresult_text",
-              "type" : [ "null", {
-                "type" : "string",
-                "logicalType" : "NVARCHAR",
-                "length" : 1024
-              } ],
-              "doc" : "Transforms can optionally describe what they did",
-              "default" : null,
-              "__originalname" : "__transformresult_text"
-            }, {
-              "name" : "__transformresult_quality",
-              "type" : [ "null", {
-                "type" : "int",
-                "logicalType" : "BYTE"
-              } ],
-              "doc" : "Transforms can optionally return a percent value from 0 (FAIL) to 100 (PASS)",
-              "default" : null,
-              "__originalname" : "__transformresult_quality"
-            } ],
-            "__originalname" : "__audit_details"
-          },
-          "logicalType" : "ARRAY"
-        } ],
-        "doc" : "Details of all transformations",
-        "default" : null,
-        "__originalname" : "__details"
-      } ],
-      "__originalname" : "__audit"
-    } ],
-    "doc" : "If data is transformed, this information is recorded here",
-    "default" : null,
-    "__originalname" : "__audit",
-    "__internal" : true
-  }, {
-    "name" : "CUSTOMER_ID",
-    "type" : {
-      "type" : "int",
-      "logicalType" : "INT"
+        {
+            "__originalname": "__truncate",
+            "default": null,
+            "doc": "In case of a change type of TRUNCATE, this map contains the fields to identify the set of rows to be deleted",
+            "name": "__truncate",
+            "type": [
+                "null",
+                {
+                    "logicalType": "MAP",
+                    "type": "map",
+                    "values": {
+                        "logicalType": "STRING",
+                        "type": "string"
+                    }
+                }
+            ]
+        },
+        {
+            "__internal": true,
+            "__originalname": "__change_time",
+            "__technical": true,
+            "default": 0,
+            "doc": "Timestamp of the transaction. All rows of the transaction have the same value.",
+            "name": "__change_time",
+            "type": {
+                "logicalType": "timestamp-millis",
+                "type": "long"
+            }
+        },
+        {
+            "__internal": true,
+            "__originalname": "__source_rowid",
+            "__technical": true,
+            "default": null,
+            "doc": "Optional unqiue and static pointer to the row, e.g. Oracle rowid",
+            "name": "__source_rowid",
+            "type": [
+                "null",
+                {
+                    "length": 30,
+                    "logicalType": "VARCHAR",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "__internal": true,
+            "__originalname": "__source_transaction",
+            "__technical": true,
+            "default": null,
+            "doc": "Optional source transaction information for auditing",
+            "name": "__source_transaction",
+            "type": [
+                "null",
+                {
+                    "length": 255,
+                    "logicalType": "VARCHAR",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "__internal": true,
+            "__originalname": "__source_system",
+            "__technical": true,
+            "default": null,
+            "doc": "Optional source system information for auditing",
+            "name": "__source_system",
+            "type": [
+                "null",
+                {
+                    "length": 30,
+                    "logicalType": "VARCHAR",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "__internal": true,
+            "__originalname": "__extension_map",
+            "default": null,
+            "doc": "Add more values as a map beyond the official logical data model",
+            "name": "__extension_map",
+            "type": [
+                "null",
+                {
+                    "logicalType": "MAP",
+                    "type": "map",
+                    "values": {
+                        "logicalType": "STRING",
+                        "type": "string"
+                    }
+                }
+            ]
+        },
+        {
+            "__internal": true,
+            "__originalname": "__audit",
+            "default": null,
+            "doc": "If data is transformed, this information is recorded here",
+            "name": "__audit",
+            "type": [
+                "null",
+                {
+                    "__originalname": "__audit",
+                    "doc": "If data is transformed this information is recorded here",
+                    "fields": [
+                        {
+                            "__originalname": "__transformresult",
+                            "doc": "Is the record PASS, FAILED or WARN?",
+                            "name": "__transformresult",
+                            "type": {
+                                "length": 4,
+                                "logicalType": "VARCHAR",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "__originalname": "__details",
+                            "default": null,
+                            "doc": "Details of all transformations",
+                            "name": "__details",
+                            "type": [
+                                "null",
+                                {
+                                    "items": {
+                                        "__originalname": "__audit_details",
+                                        "doc": "Details of all transformations",
+                                        "fields": [
+                                            {
+                                                "__originalname": "__transformationname",
+                                                "doc": "A name identifying the applied transformation",
+                                                "name": "__transformationname",
+                                                "type": {
+                                                    "length": 1024,
+                                                    "logicalType": "NVARCHAR",
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "__originalname": "__transformresult",
+                                                "doc": "Is the record PASS, FAIL or WARN?",
+                                                "name": "__transformresult",
+                                                "type": {
+                                                    "length": 4,
+                                                    "logicalType": "VARCHAR",
+                                                    "type": "string"
+                                                }
+                                            },
+                                            {
+                                                "__originalname": "__transformresult_text",
+                                                "default": null,
+                                                "doc": "Transforms can optionally describe what they did",
+                                                "name": "__transformresult_text",
+                                                "type": [
+                                                    "null",
+                                                    {
+                                                        "length": 1024,
+                                                        "logicalType": "NVARCHAR",
+                                                        "type": "string"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "__originalname": "__transformresult_quality",
+                                                "default": null,
+                                                "doc": "Transforms can optionally return a percent value from 0 (FAIL) to 100 (PASS)",
+                                                "name": "__transformresult_quality",
+                                                "type": [
+                                                    "null",
+                                                    {
+                                                        "logicalType": "BYTE",
+                                                        "type": "int"
+                                                    }
+                                                ]
+                                            }
+                                        ],
+                                        "name": "__audit_details",
+                                        "type": "record"
+                                    },
+                                    "logicalType": "ARRAY",
+                                    "type": "array"
+                                }
+                            ]
+                        }
+                    ],
+                    "name": "__audit",
+                    "type": "record"
+                }
+            ]
+        },
+        {
+            "__originalname": "CUSTOMER_ID",
+            "name": "CUSTOMER_ID",
+            "type": {
+                "logicalType": "INT",
+                "type": "int"
+            }
+        },
+        {
+            "__originalname": "COMPANY_NAME",
+            "default": null,
+            "name": "COMPANY_NAME",
+            "semantics": {
+                "type": "TEXT"
+            },
+            "type": [
+                "null",
+                {
+                    "length": 30,
+                    "logicalType": "NVARCHAR",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "__originalname": "ADDRESS_ID",
+            "default": null,
+            "name": "ADDRESS_ID",
+            "type": [
+                "null",
+                {
+                    "logicalType": "INT",
+                    "type": "int"
+                }
+            ]
+        },
+        {
+            "__originalname": "EMPLOYEES",
+            "default": null,
+            "name": "EMPLOYEES",
+            "type": [
+                "null",
+                {
+                    "logicalType": "INT",
+                    "type": "int"
+                }
+            ]
+        },
+        {
+            "__originalname": "REVENUE$",
+            "default": null,
+            "name": "REVENUE_x0024",
+            "type": [
+                "null",
+                {
+                    "logicalType": "decimal",
+                    "precision": 12,
+                    "scale": 0,
+                    "type": "bytes"
+                }
+            ]
+        },
+        {
+            "__originalname": "GBU",
+            "default": null,
+            "name": "GBU",
+            "type": [
+                "null",
+                {
+                    "length": 10,
+                    "logicalType": "NVARCHAR",
+                    "type": "string"
+                }
+            ]
+        }
+    ],
+    "fks": [
+        {
+            "conditions": [
+                {
+                    "condition": "=",
+                    "left": "ADDRESS_ID",
+                    "right": "ADDRESS_ID"
+                }
+            ],
+            "name": "Customer to Address",
+            "schemaFQN": "ADDRESS"
+        }
+    ],
+    "name": "CUSTOMER",
+    "object_level_security": [
+        "group1",
+        "group2"
+    ],
+    "pks": [
+        "CUSTOMER_ID"
+    ],
+    "retention_period": {
+        "unit": "YEARS",
+        "value": 6
     },
-    "__originalname" : "CUSTOMER_ID"
-  }, {
-    "name" : "COMPANY_NAME",
-    "type" : [ "null", {
-      "type" : "string",
-      "logicalType" : "NVARCHAR",
-      "length" : 30
-    } ],
-    "default" : null,
-    "__originalname" : "COMPANY_NAME",
-    "semantics" : {
-      "type" : "TEXT"
-    }
-  }, {
-    "name" : "ADDRESS_ID",
-    "type" : [ "null", {
-      "type" : "int",
-      "logicalType" : "INT"
-    } ],
-    "default" : null,
-    "__originalname" : "ADDRESS_ID"
-  }, {
-    "name" : "EMPLOYEES",
-    "type" : [ "null", {
-      "type" : "int",
-      "logicalType" : "INT"
-    } ],
-    "default" : null,
-    "__originalname" : "EMPLOYEES"
-  }, {
-    "name" : "REVENUE_x0024",
-    "type" : [ "null", {
-      "type" : "bytes",
-      "logicalType" : "decimal",
-      "precision" : 12,
-      "scale" : 0
-    } ],
-    "default" : null,
-    "__originalname" : "REVENUE$"
-  }, {
-    "name" : "GBU",
-    "type" : [ "null", {
-      "type" : "string",
-      "logicalType" : "NVARCHAR",
-      "length" : 10
-    } ],
-    "default" : null,
-    "__originalname" : "GBU"
-  } ],
-  "__originalname" : "CUSTOMER",
-  "pks" : [ "CUSTOMER_ID" ],
-  "fks" : [ {
-    "name" : "Customer to Address",
-    "conditions" : [ {
-      "left" : "ADDRESS_ID",
-      "right" : "ADDRESS_ID",
-      "condition" : "="
-    } ],
-    "schemaFQN" : "ADDRESS"
-  } ],
-  "data_classifications" : [ "GDPR", "EAR" ],
-  "retention_period" : {
-    "value" : 6,
-    "unit" : "YEARS"
-  },
-  "data_product_owner_email" : "owner@company.com",
-  "object_level_security" : [ "group1", "group2" ],
-  "row_level_security" : [ {
-    "dimension" : "GBU",
-    "field" : "GBU"
-  } ],
-  "semantics" : {
-    "type" : "FACT"
-  }
+    "row_level_security": [
+        {
+            "dimension": "GBU",
+            "field": "GBU"
+        }
+    ],
+    "semantics": {
+        "type": "FACT"
+    },
+    "type": "record"
 }

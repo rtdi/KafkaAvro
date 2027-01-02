@@ -20,21 +20,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * {@link #avro_schema}.
  */
 @Schema(description = "Execution metadata for a dataflow invocation.")
-public class ExecutionLog {
-    private String functionName;
-    private String dataflowName;
-    private Integer partition;
-    private String sourcePointer;
-    private String commitId;
-    private String loadType;
-    private String id;
-    private String calledBy;
-    private String calledReason;
-    private Instant startTs;
-    private Instant completedTs;
-    private String queueMsgId;
-    private Integer rowCount;
-    private Map<String, Integer> tableRowCounts;
+public class ExecutionLog extends GenericData.Record {
 
     /**
      * The logical value schema used for execution log records.
@@ -61,6 +47,7 @@ public class ExecutionLog {
         SCHEMA.add("queue_msg_id", AvroString.create(), "Queue message id", true);
         SCHEMA.add("row_count", AvroInt.create(), "Row count", true);
         SCHEMA.add("table_row_counts", AvroMap.create(AvroInt.create()), "The row counts per table/schema_name", true);
+        SCHEMA.add("state", AvroString.create(), "Execution state", false);
         SCHEMA.setPrimaryKeys("id");
     }
 
@@ -73,40 +60,18 @@ public class ExecutionLog {
      * @param id unique identifier of the execution
      */
     public ExecutionLog(String functionName, String dataflowName, Integer partition, String id) {
-        this.functionName = functionName;
-        this.dataflowName = dataflowName;
-        this.partition = partition;
-        this.id = id;
+        super(avro_schema);
+        this.put("function_name", functionName);
+        this.put("dataflow_name", dataflowName);
+        this.put("partition", partition);
+        this.put("id", id);
     }
 
     /**
      * Creates an empty execution log.
      */
     public ExecutionLog() {
-    }
-
-    /**
-     * Converts this execution log into an Avro generic record.
-     *
-     * @return a generic record containing the execution log fields
-     */
-    public GenericData.Record toRecord() {
-        GenericData.Record r = new GenericData.Record(avro_schema);
-        r.put("function_name", this.functionName);
-        r.put("dataflow_name", this.dataflowName);
-        r.put("partition", this.partition);
-        r.put("source_pointer", this.sourcePointer);
-        r.put("commit_id", this.commitId);
-        r.put("load_type", this.loadType);
-        r.put("id", this.id);
-        r.put("called_by", this.calledBy);
-        r.put("called_reason", this.calledReason);
-        r.put("start_ts", this.startTs);
-        r.put("completed_ts", this.completedTs);
-        r.put("queue_msg_id", this.queueMsgId);
-        r.put("row_count", this.rowCount);
-        r.put("table_row_counts", this.tableRowCounts);
-        return r;
+        super(avro_schema);
     }
 
     /**
@@ -116,7 +81,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Name of the function that was executed.")
     public String getFunctionName() {
-        return functionName;
+        return (String) this.get("function_name");
     }
 
     /**
@@ -125,7 +90,7 @@ public class ExecutionLog {
      * @param functionName the function name
      */
     public void setFunctionName(String functionName) {
-        this.functionName = functionName;
+        this.put("function_name", functionName);
     }
 
     /**
@@ -135,7 +100,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Name of the dataflow that was executed.")
     public String getDataflowName() {
-        return dataflowName;
+        return (String) this.get("dataflow_name");
     }
 
     /**
@@ -144,7 +109,7 @@ public class ExecutionLog {
      * @param dataflowName the dataflow name
      */
     public void setDataflowName(String dataflowName) {
-        this.dataflowName = dataflowName;
+        this.put("dataflow_name", dataflowName);
     }
 
     /**
@@ -154,7 +119,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Optional partition associated with this execution.")
     public Integer getPartition() {
-        return partition;
+        return (Integer) this.get("partition");
     }
 
     /**
@@ -163,7 +128,7 @@ public class ExecutionLog {
      * @param partition the partition, or {@code null} if none applies
      */
     public void setPartition(Integer partition) {
-        this.partition = partition;
+        this.put("partition", partition);
     }
 
     /**
@@ -173,7 +138,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Source delta pointer used by this execution.")
     public String getSourcePointer() {
-        return sourcePointer;
+        return (String) this.get("source_pointer");
     }
 
     /**
@@ -182,7 +147,7 @@ public class ExecutionLog {
      * @param sourcePointer the source pointer
      */
     public void setSourcePointer(String sourcePointer) {
-        this.sourcePointer = sourcePointer;
+        this.put("source_pointer", sourcePointer);
     }
 
     /**
@@ -192,7 +157,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Transaction identifier of the last commit.")
     public String getCommitId() {
-        return commitId;
+        return (String) this.get("commit_id");
     }
 
     /**
@@ -201,7 +166,7 @@ public class ExecutionLog {
      * @param commitId the commit identifier
      */
     public void setCommitId(String commitId) {
-        this.commitId = commitId;
+        this.put("commit_id", commitId);
     }
 
     /**
@@ -211,7 +176,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Type of load performed, initial or delta.")
     public String getLoadType() {
-        return loadType;
+        return (String) this.get("load_type");
     }
 
     /**
@@ -220,7 +185,20 @@ public class ExecutionLog {
      * @param loadType the load type
      */
     public void setLoadType(String loadType) {
-        this.loadType = loadType;
+        this.put("load_type", loadType);
+    }
+
+        /**
+     * Sets the type of load performed.
+     *
+     * @param loadType the load type
+     */
+    public void setLoadType(LoadType loadType) {
+        if (loadType == null) {
+            this.put("load_type", null);
+        } else {
+            this.put("load_type", loadType.name());
+        }
     }
 
     /**
@@ -230,7 +208,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Unique identifier of this execution.")
     public String getId() {
-        return id;
+        return (String) this.get("id");
     }
 
     /**
@@ -239,7 +217,7 @@ public class ExecutionLog {
      * @param id the execution identifier
      */
     public void setId(String id) {
-        this.id = id;
+        this.put("id", id);
     }
 
     /**
@@ -249,7 +227,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Entity or process that initiated this execution.")
     public String getCalledBy() {
-        return calledBy;
+        return (String) this.get("called_by");
     }
 
     /**
@@ -258,7 +236,7 @@ public class ExecutionLog {
      * @param calledBy the initiator
      */
     public void setCalledBy(String calledBy) {
-        this.calledBy = calledBy;
+        this.put("called_by", calledBy);
     }
 
     /**
@@ -268,7 +246,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Reason this execution was initiated.")
     public String getCalledReason() {
-        return calledReason;
+        return (String) this.get("called_reason");
     }
 
     /**
@@ -277,7 +255,7 @@ public class ExecutionLog {
      * @param calledReason the call reason
      */
     public void setCalledReason(String calledReason) {
-        this.calledReason = calledReason;
+        this.put("called_reason", calledReason);
     }
 
     /**
@@ -287,7 +265,15 @@ public class ExecutionLog {
      */
     @Schema(description = "Execution start time as a Unix timestamp in microseconds.")
     public Instant getStartTs() {
-        return startTs;
+        Object ts = this.get("start_ts");
+        if (ts == null) {
+            return null;
+        } else if (ts instanceof Instant t) {
+            return t;
+        } else if (ts instanceof Long l) {
+            return Instant.ofEpochSecond(0, l * 1000); // microsecond
+        }
+        return null;
     }
 
     /**
@@ -296,7 +282,7 @@ public class ExecutionLog {
      * @param startTs the start time
      */
     public void setStartTs(Instant startTs) {
-        this.startTs = startTs;
+        this.put("start_ts", startTs);
     }
 
     /**
@@ -306,7 +292,15 @@ public class ExecutionLog {
      */
     @Schema(description = "Execution completion time as a Unix timestamp in microseconds.")
     public Instant getCompletedTs() {
-        return completedTs;
+        Object ts = this.get("completed_ts");
+        if (ts == null) {
+            return null;
+        } else if (ts instanceof Instant t) {
+            return t;
+        } else if (ts instanceof Long l) {
+            return Instant.ofEpochSecond(0, l * 1000); // microsecond
+        }
+        return null;
     }
 
     /**
@@ -315,7 +309,7 @@ public class ExecutionLog {
      * @param completedTs the completion time
      */
     public void setCompletedTs(Instant completedTs) {
-        this.completedTs = completedTs;
+        this.put("completed_ts", completedTs);
     }
 
     /**
@@ -325,7 +319,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Identifier of the queue message that triggered this execution.")
     public String getQueueMsgId() {
-        return queueMsgId;
+        return (String) this.get("queue_msg_id");
     }
 
     /**
@@ -334,7 +328,7 @@ public class ExecutionLog {
      * @param queueMsgId the queue message identifier
      */
     public void setQueueMsgId(String queueMsgId) {
-        this.queueMsgId = queueMsgId;
+        this.put("queue_msg_id", queueMsgId);
     }
 
     /**
@@ -344,7 +338,7 @@ public class ExecutionLog {
      */
     @Schema(description = "Number of rows processed by this execution.")
     public Integer getRowCount() {
-        return rowCount;
+        return (Integer) this.get("row_count");
     }
 
     /**
@@ -353,7 +347,7 @@ public class ExecutionLog {
      * @param rowCount the row count
      */
     public void setRowCount(Integer rowCount) {
-        this.rowCount = rowCount;
+        this.put("row_count", rowCount);
     }
 
     /**
@@ -361,9 +355,10 @@ public class ExecutionLog {
      *
      * @return the table or schema row counts
      */
+    @SuppressWarnings("unchecked")
     @Schema(description = "Number of rows processed, keyed by table or schema name.")
     public Map<String, Integer> getTableRowCounts() {
-        return tableRowCounts;
+        return (Map<String, Integer>) this.get("table_row_counts");
     }
 
     /**
@@ -372,7 +367,7 @@ public class ExecutionLog {
      * @param tableRowCounts the table or schema row counts
      */
     public void setTableRowCounts(Map<String, Integer> tableRowCounts) {
-        this.tableRowCounts = tableRowCounts;
+        this.put("table_row_counts", tableRowCounts);
     }
 
     /**
@@ -380,8 +375,39 @@ public class ExecutionLog {
      *
      * @return the execution log value schema
      */
-    public static ValueSchema getSchema() {
+    public static ValueSchema getValueSchema() {
         return SCHEMA;
     }
 
+    /**
+     * Gets the execution state.
+     *
+     * @return the execution state
+     */
+    @Schema(description = "Execution state.")
+    public String getState() {
+        return (String) this.get("state");
+    }
+    
+    /**
+     * Sets the execution state.
+     *
+     * @param state the execution state
+     */
+    public void setState(String state) {
+        this.put("state", state);
+    }
+
+    /**
+     * Sets the execution state using the ExecutionLogState enum.
+     *
+     * @param state the execution state
+     */
+    public void setState(ExecutionLogState state) {
+        if (state == null) {
+            this.put("state", null);
+        } else {
+            this.put("state", state.name());
+        }
+    }
 }

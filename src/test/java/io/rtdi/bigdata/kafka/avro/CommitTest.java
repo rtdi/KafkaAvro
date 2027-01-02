@@ -66,7 +66,7 @@ public class CommitTest {
 
 
 			String json = commit.toRecordJson();
-			GenericData.Record triggerrecord = commit.toRecord();
+			GenericData.Record triggerrecord = commit;
 			Commit commit2 = Commit.fromRecordJson(json);
 			Commit commit3 = Commit.from(triggerrecord);
 

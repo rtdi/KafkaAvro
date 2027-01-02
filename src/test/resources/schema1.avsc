@@ -9,21 +9,22 @@
       "length" : 1
     },
     "doc" : "Indicates how the row is to be processed: Insert, Update, Delete, upsert/Autocorrect, eXterminate, Truncate,...",
-    "default" : "UPSERT",
+    "default" : "A",
     "__originalname" : "__change_type",
     "__internal" : true,
     "__technical" : true
   }, {
     "name" : "__truncate",
-    "type" : {
+    "type" : [ "null", {
       "type" : "map",
       "values" : {
         "type" : "string",
         "logicalType" : "STRING"
       },
       "logicalType" : "MAP"
-    },
+    } ],
     "doc" : "In case of a change type of TRUNCATE, this map contains the fields to identify the set of rows to be deleted",
+    "default" : null,
     "__originalname" : "__truncate"
   }, {
     "name" : "__change_time",

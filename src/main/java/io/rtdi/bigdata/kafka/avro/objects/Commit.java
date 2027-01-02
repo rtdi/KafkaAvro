@@ -3,12 +3,12 @@ package io.rtdi.bigdata.kafka.avro.objects;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
-
 import org.apache.avro.AvroTypeException;
 import org.apache.avro.Schema;
 import org.apache.avro.generic.GenericData;
+import org.apache.avro.generic.GenericRecord;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
@@ -27,7 +27,7 @@ import io.rtdi.bigdata.kafka.avro.recordbuilders.ValueSchema;
 /**
  * Schema for a commit message, confirming that a table was loaded with 0..n rows.
  */
-public class Commit {
+public class Commit extends GenericData.Record {
 
     /**
      * The value schema for a commit message.
@@ -62,17 +62,11 @@ public class Commit {
         avro_schema_offset = AvroUtils.getBaseSchema(avro_schema_topics.getField("offsets").schema()).getValueType();
     }
 
-    private String commit_id;
-    private String producer_name;
-    private long commit_epoch_ns;
-    private Integer record_count;
-    private Boolean rollback;
-    private java.util.Map<String, TopicOffsets> topics;
-
     /**
      * Creates a new instance of this class.
      */
     public Commit() {
+        super(avro_schema);
     }
 
     /**
@@ -84,49 +78,41 @@ public class Commit {
      * @param rollback the rollback flag
      */
     public Commit(String commit_id, String producer_name, long commit_epoch_ns, Integer record_count, Boolean rollback) {
-        this.commit_id = commit_id;
-        this.producer_name = producer_name;
-        this.commit_epoch_ns = commit_epoch_ns;
-        this.record_count = record_count;
-        this.rollback = rollback;
-    }
-
-        /**
-     * Get the current object as GenericRecord
-     * @return GenericRecord
-     */
-    public GenericData.Record toRecord() {
-        GenericData.Record r = new GenericData.Record(avro_schema);
-        r.put("topics", TopicOffsets.create(topics));
-        r.put("commit_id", this.commit_id);
-        r.put("producer_name", this.producer_name);
-        r.put("commit_epoch_ns", this.commit_epoch_ns);
-        r.put("record_count", this.record_count);
-        r.put("rollback", this.rollback);
-        return r;
+        this();
+        this.put("commit_id", commit_id);
+        this.put("producer_name", producer_name);
+        this.put("commit_epoch_ns", commit_epoch_ns);
+        this.put("record_count", record_count);
+        this.put("rollback", rollback);
     }
 
     /**
-     * Create a ImpactLineage instance from the Avro record data
+     * Create a Commit instance from the Avro record data
      * 
      * @param data Avro record
-     * @return the ImpactLineage instance
+     * @return the Commit instance
      * @throws AvroTypeException in case the record does not match the structure
      */
     public static Commit from(GenericData.Record data) throws AvroTypeException {
-        Commit t = new Commit();
-        t.setCommit_id(AvroUtils.getAvroValue(data, "commit_id", String.class));
-        t.setProducer_name(AvroUtils.getAvroValue(data, "producer_name", String.class));
-        t.setCommit_epoch_ns(AvroUtils.getAvroValue(data, "commit_epoch_ns", Long.class));
-        t.setRecord_count(AvroUtils.getAvroValue(data, "record_count", Integer.class));
-        t.setRollback(AvroUtils.getAvroValue(data, "rollback", Boolean.class));
-        t.setTopics(TopicOffsets.from(AvroUtils.getAvroMapOfRecords(data, "topics")));
-        return t;
+        if (data == null) {
+            return null;
+        } else if (data instanceof Commit c) {
+            return c;
+        } else {
+            Commit t = new Commit();
+            t.setCommit_id(AvroUtils.getAvroValue(data, "commit_id", String.class));
+            t.setProducer_name(AvroUtils.getAvroValue(data, "producer_name", String.class));
+            t.setCommit_epoch_ns(AvroUtils.getAvroValue(data, "commit_epoch_ns", Long.class));
+            t.setRecord_count(AvroUtils.getAvroValue(data, "record_count", Integer.class));
+            t.setRollback(AvroUtils.getAvroValue(data, "rollback", Boolean.class));
+            t.setTopics(TopicOffsets.from(AvroUtils.getAvroMapOfRecords(data, "topics")));
+            return t;
+        }
     }
     
     /**
      * Serialize the record values into Json
-     * @return the Trigger values as string
+     * @return the Commit values as string
      * @throws JsonProcessingException in case the object cannot be serialized
      */
     public String toRecordJson() throws JsonProcessingException {
@@ -138,7 +124,7 @@ public class Commit {
 	 * Deserializes a JSON payload into a {@link Commit} instance.
 	 *
 	 * @param json the JSON payload
-	 * @return the parsed value schema
+	 * @return the parsed Commit instance
 	 * @throws JsonMappingException if the JSON structure cannot be mapped
 	 * @throws JsonProcessingException if the JSON payload cannot be read
 	 */
@@ -147,13 +133,18 @@ public class Commit {
 		return om.readValue(json, Commit.class);
 	}
 
+    @JsonIgnore
+    public Schema getSchema() {
+        return super.getSchema();
+    }
+
     /**
      * Gets the commit id.
      * @return the commit id
      */
     @JsonProperty("commit_id")
     public String getCommit_id() {
-        return commit_id;
+        return AvroUtils.getAvroValue(this, "commit_id", String.class);
     }
 
     /**
@@ -161,7 +152,7 @@ public class Commit {
      * @param commit_id the commit id to set
      */
     public void setCommit_id(String commit_id) {
-        this.commit_id = commit_id;
+        this.put("commit_id", commit_id);
     }
 
     /**
@@ -169,14 +160,14 @@ public class Commit {
      * @return the producer name
      */
     public String getProducer_name() {
-        return producer_name;
+        return AvroUtils.getAvroValue(this, "producer_name", String.class);
     }
     /**
      * Sets the producer name.
      * @param producer_name the producer name to set
      */
     public void setProducer_name(String producer_name) {
-        this.producer_name = producer_name;
+        this.put("producer_name", producer_name);
     }
 
     /**
@@ -185,7 +176,7 @@ public class Commit {
      */
     @JsonProperty("commit_epoch_ns")
     public long getCommit_epoch_ns() {
-        return commit_epoch_ns;
+        return AvroUtils.getAvroValue(this, "commit_epoch_ns", Long.class);
     }
 
     /**
@@ -193,7 +184,7 @@ public class Commit {
      * @param commit_epoch_ns the commit epoch in nanoseconds to set
      */
     public void setCommit_epoch_ns(long commit_epoch_ns) {
-        this.commit_epoch_ns = commit_epoch_ns;
+        this.put("commit_epoch_ns", commit_epoch_ns);
     }
 
     /**
@@ -202,7 +193,7 @@ public class Commit {
      */
     @JsonProperty("record_count")
     public Integer getRecord_count() {
-        return record_count;
+        return AvroUtils.getAvroValue(this, "record_count", Integer.class);
     }
 
     /**
@@ -210,7 +201,7 @@ public class Commit {
      * @param record_count the record count to set
      */
     public void setRecord_count(Integer record_count) {
-        this.record_count = record_count;
+        this.put("record_count", record_count);
     }
 
     /**
@@ -219,7 +210,7 @@ public class Commit {
      */
     @JsonProperty("rollback")
     public Boolean getRollback() {
-        return rollback;
+        return AvroUtils.getAvroValue(this, "rollback", Boolean.class);
     }
 
     /**
@@ -227,8 +218,26 @@ public class Commit {
      * @param rollback the rollback flag to set
      */
     public void setRollback(Boolean rollback) {
-        this.rollback = rollback;
+        this.put("rollback", rollback);
     }
+
+    @SuppressWarnings("unchecked")
+	public static Map<String, TopicOffsets> castMapOfTopicOffsets(Object o) {
+		if (o == null) {
+			return null;
+		} else if (o instanceof Map<?, ?> l) {
+			for ( Entry<?, ?> obj : l.entrySet()) {
+				if (!(obj.getValue() instanceof TopicOffsets)) {
+					throw new AvroTypeException("The provided map value contains elements other than a TopicOffsets");
+				} else if (!(obj.getKey() instanceof String)) {
+					throw new AvroTypeException("The provided map key contains elements other than a String");
+				}
+			}
+			return (Map<String, TopicOffsets>) o;
+		} else {
+			throw new AvroTypeException("The provided object is not a map");
+		}
+	}
 
     /**
      * Gets the topics and their offsets for this commit.
@@ -236,7 +245,7 @@ public class Commit {
      */
     @JsonProperty("topics")
     public java.util.Map<String, TopicOffsets> getTopics() {
-        return topics;
+        return castMapOfTopicOffsets(this.get("topics"));
     }
 
     /**
@@ -244,46 +253,20 @@ public class Commit {
      * @param topics the topics and their offsets to set
      */
     public void setTopics(java.util.Map<String, TopicOffsets> topics) {
-        this.topics = topics;
-    }
-
-    /**
-     * Returns a hash code based on the parent function name.
-     *
-     * @return the hash code for this event set
-     */
-    @Override
-    public int hashCode() { return Objects.hash(this.commit_id); }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null) {
-            return false;
-        } else if (o instanceof Commit t) {
-            return Objects.equals(this.commit_id, t.commit_id) && 
-                Objects.equals(this.producer_name, t.producer_name) && 
-                Objects.equals(this.record_count, t.record_count) && 
-                Objects.equals(this.rollback, t.rollback) &&
-                Objects.equals(this.commit_epoch_ns, t.commit_epoch_ns) &&
-                AvroUtils.isEqual(this.topics, t.topics);
-        } else {
-            return false;
-        }
+        this.put("topics", topics);
     }
 
 
     /**
      * For each topic the list of schema names loaded and the min/max offsets for each partition is stored.
      */
-    public static class TopicOffsets {
-        private String topic_name;
-        private java.util.List<String> schema_names;
-        private java.util.Map<String, MinMaxOffsets> offsets;
+    public static class TopicOffsets extends GenericData.Record {
 
         /**
          * Creates a new instance of this class.
          */
         public TopicOffsets() {
+            super(avro_schema_topics);
         }
 
         /**
@@ -291,47 +274,39 @@ public class Commit {
          * @param topic_name the parameter value
          */
         public TopicOffsets(String topic_name) {
-            this.topic_name = topic_name;
+            this();
+            this.put("topic_name", topic_name);
         }
 
-        private static Map<String, TopicOffsets> from(Map<String, GenericData.Record> data) throws AvroTypeException {
+        private static Map<String, TopicOffsets> from(Map<String, GenericRecord> data) throws AvroTypeException {
             if (data == null) {
                 return null;
             } else {
                 Map<String, TopicOffsets> m = new HashMap<>();
-                for(Entry<String, GenericData.Record> e : data.entrySet()) {
+                for(Entry<String, GenericRecord> e : data.entrySet()) {
                     m.put(e.getKey(), TopicOffsets.from(e.getValue()));
                 }
                 return m;
             }
         }
 
-        private static TopicOffsets from(GenericData.Record data) {
-            TopicOffsets t = new TopicOffsets();
-            t.setTopicName(AvroUtils.getAvroValue(data, "topic_name", String.class));
-            t.setSchemaNames(AvroUtils.getAvroListOfString(data, "schema_names"));
-            t.setOffsets(MinMaxOffsets.from(AvroUtils.getAvroMapOfRecords(data, "offsets")));
-            return t;
-        }
-
-        private static Map<String, GenericData.Record> create(Map<String, TopicOffsets> offsets) {
-            if (offsets == null) {
+        private static TopicOffsets from(GenericRecord data) {
+            if (data == null) {
                 return null;
+            } else if (data instanceof TopicOffsets t) {
+                return t;
             } else {
-                Map<String, GenericData.Record> records = new HashMap<>();
-                for (Entry<String, TopicOffsets> e : offsets.entrySet()) {
-                    records.put(e.getKey(), e.getValue().create());
-                }
-                return records;
+                TopicOffsets t = new TopicOffsets();
+                t.setTopicName(AvroUtils.getAvroValue(data, "topic_name", String.class));
+                t.setSchemaNames(AvroUtils.getAvroListOfString(data, "schema_names"));
+                t.setOffsets(MinMaxOffsets.from(AvroUtils.getAvroMapOfRecords(data, "offsets")));
+                return t;
             }
         }
 
-        private GenericData.Record create() {
-            GenericData.Record r = new GenericData.Record(avro_schema_topics);
-            r.put("topic_name", this.topic_name);
-            r.put("schema_names", this.schema_names);
-            r.put("offsets", MinMaxOffsets.create(this.offsets));
-            return r;
+        @JsonIgnore
+        public Schema getSchema() {
+            return super.getSchema();
         }
 
         /**
@@ -340,15 +315,16 @@ public class Commit {
          */
         @JsonProperty("topic_name")
         public String getTopic_name() {
-            return topic_name;
+            return AvroUtils.getAvroValue(this, "topic_name", String.class);
         }
 
         /**
          * Sets the topic name.
          * @param topic_name the topic name to set
          */
+        @JsonProperty("topic_name")
         public void setTopicName(String topic_name) {
-            this.topic_name = topic_name;
+            this.put("topic_name", topic_name);
         }
 
         /**
@@ -357,7 +333,7 @@ public class Commit {
          */
         @JsonProperty("schema_names")
         public java.util.List<String> getSchemaNames() {
-            return schema_names;
+            return AvroUtils.getAvroListOfString(this, "schema_names");
         }
 
         /**
@@ -365,7 +341,7 @@ public class Commit {
          * @param schema_names the list of schema names to set
          */
         public void setSchemaNames(java.util.List<String> schema_names) {
-            this.schema_names = schema_names;
+            this.put("schema_names", schema_names);
         }
 
         /**
@@ -374,7 +350,7 @@ public class Commit {
          */
         @JsonProperty("offsets")
         public java.util.Map<String, MinMaxOffsets> getOffsets() {
-            return offsets;
+            return MinMaxOffsets.from(AvroUtils.getAvroMapOfRecords(this, "offsets"));
         }
 
         /**
@@ -382,44 +358,21 @@ public class Commit {
          * @param offsets the offsets to set
          */
         public void setOffsets(java.util.Map<String, MinMaxOffsets> offsets) {
-            this.offsets = offsets;
+            this.put("offsets", offsets);
         }
 
-        /**
-         * Returns a hash code based on the parent function name.
-         *
-         * @return the hash code for this event set
-         */
-        @Override
-        public int hashCode() { return Objects.hash(this.topic_name); }
-
-        @Override
-        public boolean equals(Object o) {
-            if (o == null) {
-                return false;
-            } else if (o instanceof TopicOffsets t) {
-                return Objects.equals(this.topic_name, t.topic_name) && 
-                    AvroUtils.isEqual(this.schema_names, t.schema_names) && 
-                    AvroUtils.isEqual(this.offsets, t.offsets);
-            } else {
-                return false;
-            }
-        }
-        
     }
 
     /**
      * Represents the minimum and maximum offsets for a partition.
      */
-    public static class MinMaxOffsets {
-        private long min_offset;
-        private long max_offset;
-        private int partition;
+    public static class MinMaxOffsets extends GenericData.Record {
 
         /**
          * Creates a new instance of this class.
          */
         public MinMaxOffsets() {
+            super(avro_schema_offset);
         }
 
         /**
@@ -429,24 +382,30 @@ public class Commit {
          * @param partition the partition
          */
         public MinMaxOffsets(long min_offset, long max_offset, int partition) {
-            this.min_offset = min_offset;
-            this.max_offset = max_offset;
-            this.partition = partition;
+            this();
+            this.put("min_offset", min_offset);
+            this.put("max_offset", max_offset);
+            this.put("partition", partition);
+        }
+        
+        @JsonIgnore
+        public Schema getSchema() {
+            return super.getSchema();
         }
 
-        private static Map<String, MinMaxOffsets> from(Map<String, GenericData.Record> data) throws AvroTypeException {
+        private static Map<String, MinMaxOffsets> from(Map<String, GenericRecord> data) throws AvroTypeException {
             if (data == null) {
                 return null;
             } else {
                 Map<String, MinMaxOffsets> m = new HashMap<>();
-                for(Entry<String, GenericData.Record> e : data.entrySet()) {
+                for(Entry<String, GenericRecord> e : data.entrySet()) {
                     m.put(e.getKey(), MinMaxOffsets.from(e.getValue()));
                 }
                 return m;
             }
         }
 
-        private static MinMaxOffsets from(GenericData.Record data) {
+        private static MinMaxOffsets from(GenericRecord data) {
             MinMaxOffsets t = new MinMaxOffsets();
             t.setMin_offset(AvroUtils.getAvroValue(data, "min_offset", Long.class));
             t.setMax_offset(AvroUtils.getAvroValue(data, "max_offset", Long.class));
@@ -454,32 +413,13 @@ public class Commit {
             return t;
         }
 
-        private static Map<String, GenericData.Record> create(Map<String, MinMaxOffsets> offsets) {
-            if (offsets == null) {
-                return null;
-            } else {
-                Map<String, GenericData.Record> records = new HashMap<>();
-                for (Entry<String, MinMaxOffsets> e : offsets.entrySet()) {
-                    records.put(e.getKey(), e.getValue().create());
-                }
-                return records;
-            }
-        }
-
-        private GenericData.Record create() {
-            GenericData.Record r = new GenericData.Record(avro_schema_offset);
-            r.put("min_offset", this.min_offset);
-            r.put("max_offset", this.max_offset);
-            r.put("partition", this.partition);
-            return r;
-        }
 
         /**
          * Gets the minimum offset.
          * @return the minimum offset
          */
         public long getMin_offset() {
-            return min_offset;
+            return AvroUtils.getAvroValue(this, "min_offset", Long.class);
         }
 
         /**
@@ -487,7 +427,7 @@ public class Commit {
          * @param min_offset the minimum offset to set
          */
         public void setMin_offset(long min_offset) {
-            this.min_offset = min_offset;
+            this.put("min_offset", min_offset);
         }
 
         /**
@@ -495,7 +435,7 @@ public class Commit {
          * @return the maximum offset
          */
         public long getMax_offset() {
-            return max_offset;
+            return AvroUtils.getAvroValue(this, "max_offset", Long.class);
         }
 
         /**
@@ -503,7 +443,7 @@ public class Commit {
          * @param max_offset the maximum offset to set
          */
         public void setMax_offset(long max_offset) {
-            this.max_offset = max_offset;
+            this.put("max_offset", max_offset);
         }
 
         /**
@@ -511,7 +451,7 @@ public class Commit {
          * @return the partition
          */
         public int getPartition() {
-            return partition;
+            return AvroUtils.getAvroValue(this, "partition", Integer.class);
         }
 
         /**
@@ -519,30 +459,9 @@ public class Commit {
          * @param partition the partition to set
          */
         public void setPartition(int partition) {
-            this.partition = partition;
+            this.put("partition", partition);
         }
 
-        /**
-         * Returns a hash code based on the parent function name.
-         *
-         * @return the hash code for this event set
-         */
-        @Override
-        public int hashCode() { return Objects.hash(this.partition); }
-
-        @Override
-        public boolean equals(Object o) {
-            if (o == null) {
-                return false;
-            } else if (o instanceof MinMaxOffsets t) {
-                return Objects.equals(this.partition, t.partition) && 
-                    Objects.equals(this.min_offset, t.min_offset) && 
-                    Objects.equals(this.max_offset, t.max_offset);
-            } else {
-                return false;
-            }
-        }
-        
     }
 
 }
