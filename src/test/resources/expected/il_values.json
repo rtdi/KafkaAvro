@@ -3,7 +3,6 @@
         "t1_c1": {
             "source_tables": {
                 "uuid1": {
-                    "key": "uuid1",
                     "source_table_name": "s1",
                     "source_connection": "c2",
                     "mapping_formula": "copy",

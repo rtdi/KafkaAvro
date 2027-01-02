@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.apache.avro.generic.GenericData;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -59,9 +58,8 @@ public class ImpactLineageTest {
 
 
 			String json = il.toRecordJson();
-			GenericData.Record triggerrecord = il.toRecord();
 			ImpactLineage il2 = ImpactLineage.fromRecordJson(json);
-			ImpactLineage il3 = ImpactLineage.from(triggerrecord);
+			ImpactLineage il3 = ImpactLineage.from(il);
 
 			assertEquals(il2, il);
 			assertEquals(il3, il2);

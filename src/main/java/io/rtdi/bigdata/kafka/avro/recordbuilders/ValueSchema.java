@@ -116,11 +116,11 @@ public class ValueSchema extends RecordSchema {
 		add(SchemaConstants.SCHEMA_COLUMN_CHANGE_TYPE,
 				AvroVarchar.create(1),
 				"Indicates how the row is to be processed: Insert, Update, Delete, upsert/Autocorrect, eXterminate, Truncate,...",
-				false, RowType.UPSERT.name()).setInternal(true).setTechnical(true);
+				false, RowType.UPSERT.getIdentifer()).setInternal(true).setTechnical(true);
 		add(SchemaConstants.SCHEMA_COLUMN_TRUNCATE,
 				new AvroMap(AvroString.create()),
 				"In case of a change type of TRUNCATE, this map contains the fields to identify the set of rows to be deleted",
-				false);
+				true);
 		add(SchemaConstants.SCHEMA_COLUMN_CHANGE_TIME,
 				AvroTimestamp.create(),
 				"Timestamp of the transaction. All rows of the transaction have the same value.",

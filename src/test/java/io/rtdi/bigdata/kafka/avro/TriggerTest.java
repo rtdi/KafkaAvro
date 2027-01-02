@@ -1,13 +1,20 @@
 package io.rtdi.bigdata.kafka.avro;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.util.Arrays;
+
+import org.apache.avro.file.DataFileReader;
+import org.apache.avro.file.DataFileWriter;
 import org.apache.avro.generic.GenericData;
+import org.apache.avro.generic.GenericDatumReader;
+import org.apache.avro.generic.GenericDatumWriter;
+import org.apache.avro.generic.GenericRecord;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -60,15 +67,12 @@ public class TriggerTest {
 
 
 			String json = trigger.toRecordJson();
-			GenericData.Record triggerrecord = trigger.toRecord();
 			Trigger trigger2 = Trigger.fromRecordJson(json);
-			Trigger trigger3 = Trigger.from(triggerrecord);
 
 			Path path = Path.of("src/test/resources", "trigger_values.json");
 			Files.writeString(path, json);
 
 			assertEquals(trigger2, trigger);
-			assertEquals(trigger3, trigger2);
 
 			ObjectMapper om = new ObjectMapper();
 
@@ -77,6 +81,20 @@ public class TriggerTest {
 			JsonNode expected_tree = om.readTree(path.toFile());
 			assertEquals(expected_tree, json_tree, "The built object is different from the expected object");
 
+			// Write the avro record to an avro file
+			path = Path.of("src/test/resources", "trigger_values.avro");
+			try (DataFileWriter<GenericRecord> writer = new DataFileWriter<>(new GenericDatumWriter<>(trigger.getSchema()))) {
+				writer.create(trigger.getSchema(), path.toFile());
+				writer.append(trigger);
+			}
+			try (DataFileReader<GenericRecord> reader = new DataFileReader<>(path.toFile(), new GenericDatumReader<>())) {
+				assertEquals(trigger.getSchema(), reader.getSchema());
+				GenericRecord record = reader.next();
+				assertEquals(0, GenericData.get().compare(trigger, record, trigger.getSchema()));
+				assertFalse(reader.hasNext());
+				Trigger trigger3 = Trigger.fromRecord(record);
+				assertEquals(trigger, trigger3);
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			fail(e.getMessage());
